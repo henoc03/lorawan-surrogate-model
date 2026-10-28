@@ -1,0 +1,9 @@
+,valor
+Pares simulados,795244
+Tamaño de lote,10000
+Pico de memoria de un lote (MB),1075.605354
+Tiempo total (s),97.81801556599385
+Tiempo por par (µs),123.00377691122958
+Fracción en extraer perfiles (%),35.686571885533226
+Proyección para 5 millones de pares (min),10.250314742602464
+Equipo,"x86_64, Linux"

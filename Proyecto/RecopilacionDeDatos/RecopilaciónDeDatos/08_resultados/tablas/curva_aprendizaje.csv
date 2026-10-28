@@ -1,0 +1,13 @@
+Serie,Gateways,Pares,RMSE validación (dB)
+"Menos gateways, todos sus pares",10,1982,3.2290
+"Todos los gateways, menos pares",1324,1982,3.0754
+"Menos gateways, todos sus pares",30,5962,2.9956
+"Todos los gateways, menos pares",2095,5962,2.9086
+"Menos gateways, todos sus pares",100,19862,2.7948
+"Todos los gateways, menos pares",2254,19862,2.7791
+"Menos gateways, todos sus pares",300,59452,2.7203
+"Todos los gateways, menos pares",2254,59452,2.7240
+"Menos gateways, todos sus pares",1000,198477,2.6904
+"Todos los gateways, menos pares",2254,198477,2.6760
+"Menos gateways, todos sus pares",2254,447214,2.6776
+"Todos los gateways, menos pares",2254,447214,2.6721

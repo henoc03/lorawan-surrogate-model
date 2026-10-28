@@ -1,0 +1,536 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xltabular}
+\usepackage{pdflscape}
+\usepackage[svgnames]{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+\usepackage[normalem]{ulem}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newtcolorbox{caja}[1]{colback=AliceBlue,colframe=SteelBlue,fonttitle=\bfseries,title=#1}
+\newtcolorbox{alerta}[1]{colback=Linen,colframe=Chocolate,fonttitle=\bfseries,title=#1}
+
+% Encabezado común de las tablas de cada fase
+\newcommand{\encabezado}{%
+    \toprule
+    \textbf{\#} & \textbf{Tarea} & \textbf{Lo que tenemos} & \textbf{Lo que falta} & \textbf{Propuesta vs.\ cuaderno} & \textbf{Cómo hacerlo} & \textbf{Responsable} \\
+    \midrule}
+
+\newenvironment{fase}{%
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \xltabular{\linewidth}{P{0.6cm}P{2.8cm}YYYYP{2.3cm}}
+    \encabezado
+    \endfirsthead
+    \encabezado
+    \endhead
+    \bottomrule
+    \endfoot
+}{\endxltabular}
+
+\title{Trabajo pendiente, explicado de forma sencilla\\[0.3em]
+\large Ubicación de un gateway LoRaWAN en Llano Grande de Cartago}
+\author{Grupo 2 · CI-0134 Investigación en Ciencias de la Computación\\Universidad de Costa Rica}
+\date{26 de octubre de 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Para qué sirve este documento}
+
+Este documento explica, para alguien que no conoce el proyecto, qué hicimos, dónde está cada archivo, cómo repetirlo y qué falta. Las tablas de la sección~\ref{sec:plan} están separadas por fases y sirven para repartir tareas: la última columna es para anotar quién se encarga. Al final hay un glosario con todos los términos técnicos y siglas.
+
+\tableofcontents
+
+% =====================================================================
+\section{El proyecto en un párrafo}
+% =====================================================================
+
+Queremos poner una antena receptora (un \textit{gateway}) de una red de sensores agrícolas LoRaWAN en Llano Grande de Cartago, una zona de montaña en las faldas del volcán Irazú. En la montaña, los cerros bloquean la señal, así que el lugar donde se pone el gateway decide cuántos sensores logran comunicarse. Para encontrar el mejor lugar sin salir al campo, hacemos todo en computadora: (1)~construimos un mapa de alturas del terreno, (2)~calculamos con un modelo de física de ondas de radio cuánta señal se pierde entre muchos pares de puntos, (3)~entrenamos un modelo de aprendizaje automático que aprende a imitar ese cálculo pero mucho más rápido, y (4)~usamos ese modelo rápido dentro de un algoritmo de búsqueda que prueba miles de ubicaciones. Al final comparamos el resultado con la ubicación que elegiría una persona a simple vista.
+
+% =====================================================================
+\section{La pregunta de investigación, más corta}
+% =====================================================================
+
+\begin{caja}{Versión para el documento}
+¿Puede un algoritmo de optimización guiado por un modelo sustituto encontrar una ubicación de gateway LoRaWAN en Llano Grande de Cartago con igual o mayor cobertura que una selección manual, y con menor costo de cómputo que evaluar todo el terreno con el modelo físico?
+\end{caja}
+
+\begin{caja}{Versión para diapositivas}
+¿Puede una búsqueda guiada por un modelo de aprendizaje automático ubicar un gateway LoRaWAN mejor y más rápido que la selección manual?
+\end{caja}
+
+La versión anterior decía lo mismo con más palabras: \textit{modelo sustituto} ya implica que es de aprendizaje automático y que se entrena con el modelo físico, y \textit{evaluar todo el terreno} es la evaluación exhaustiva. Ambos términos están en el glosario (sección~\ref{sec:glosario}).
+
+% =====================================================================
+\section{¿Qué es ``el cuaderno''?}
+% =====================================================================
+
+Cuando decimos \textbf{el cuaderno} nos referimos a un \textbf{cuaderno de Jupyter} (\textit{Jupyter notebook}): un archivo que mezcla texto explicativo, código de Python y sus resultados (tablas y figuras) en un mismo documento, y que se abre y ejecuta celda por celda en el navegador.
+
+\begin{caja}{El cuaderno de este proyecto}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Archivo:} \texttt{RecopilacionDatos\_LlanoGrande.ipynb}
+    \item \textbf{Ubicación:} repositorio \texttt{LoRa\_ML-Model}, carpeta \texttt{Proyecto/RecopilacionDeDatos/}
+    \item \textbf{Autor:} Henoc Rojas, integrante del grupo. Lo escribió para el curso de Aprendizaje Automático, pero cubre las fases 1, 2 y 3 de nuestra propuesta.
+    \item \textbf{Versiones para leer sin ejecutar:} \texttt{RecopilacionDatos\_LlanoGrande.pdf} y la exportación en HTML, en la misma carpeta.
+    \item \textbf{Qué hace:} descarga las curvas de nivel, construye el mapa de alturas, elige los pares de puntos, calcula la pérdida de señal y guarda los conjuntos de datos.
+\end{itemize}
+\end{caja}
+
+Las secciones del cuaderno que se mencionan en las tablas son:
+
+\begin{center}
+\small
+\begin{tabular}{P{2cm}P{12cm}}
+    \toprule
+    \textbf{Sección} & \textbf{Contenido} \\
+    \midrule
+    2.2 & Descarga y validación de las curvas de nivel \\
+    2.3 & Construcción del MDE (modelo digital de elevación) y comparación de interpoladores \\
+    2.4 & Análisis del terreno: pendiente, orientación y forma del relieve \\
+    2.5 & División del área en cuatro cuadrantes para validar \\
+    2.6 & Muestreo de pares gateway--sensor y alturas de antena (celda que define \texttt{ALTURAS\_GW} y \texttt{H\_NODO}) \\
+    2.7 & Descriptores del trayecto y cálculo de la pérdida de señal (función \texttt{simular()}) \\
+    2.8 & Archivos de datos que se guardan \\
+    3 & Resultados preliminares: datos obtenidos y primer modelo de prueba \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{Dónde está cada archivo}
+% =====================================================================
+
+\begin{center}
+\small
+\begin{tabular}{P{7.4cm}P{8.6cm}}
+    \toprule
+    \textbf{Archivo} & \textbf{Qué es} \\
+    \midrule
+    \multicolumn{2}{l}{\textit{Carpeta \texttt{Proyecto/RecopilacionDeDatos/}}} \\
+    \texttt{RecopilacionDatos\_LlanoGrande.ipynb} & El cuaderno principal \\
+    \texttt{requirements.txt} & Lista de bibliotecas de Python con sus versiones \\
+    \texttt{CurvasNivelLlanoGrande.json} & Curvas de nivel originales de Llano Grande (descargadas del IGN, Instituto Geográfico Nacional) \\
+    \texttt{datos/crudos/}\allowbreak\texttt{CurvasNivelLosSantos.json} & Curvas de la zona de Los Santos (solo para trabajo futuro) \\
+    \midrule
+    \multicolumn{2}{l}{\textit{Carpeta \texttt{Proyecto/RecopilacionDeDatos/datos/procesados/}}} \\
+    \texttt{mde\_llano\_grande\_v2.tif} & Mapa de alturas final de Llano Grande (imagen GeoTIFF de $1000 \times 1000$ celdas de 10~m) \\
+    \texttt{pares\_llano\_grande.npz} & Conjunto de datos: un renglón por par gateway--sensor, con sus diez descriptores y la pérdida de señal \\
+    \texttt{pares\_llano\_grande\_muestra.csv} & Mil renglones del conjunto anterior, para abrir en una hoja de cálculo \\
+    \texttt{pares\_llano\_grande.json} & Parámetros y semilla con que se generó el conjunto \\
+    \midrule
+    \multicolumn{2}{l}{\textit{Carpeta \texttt{Proyecto/RecopilacionDeDatos/RecopilaciónDeDatos/}}} \\
+    \texttt{generar\_datos.py} & Ejecuta todo el cuaderno sin Jupyter y guarda cada figura, tabla y dato, ordenados por etapa (\texttt{00\_entorno} a \texttt{08\_resultados}); ver su \texttt{README.md} \\
+    \texttt{verificar\_ubicacion.py} & Verifica que el recuadro es Llano Grande (tarea 1.3) \\
+    \texttt{escenarios\_optimizacion.py} & Define la zona de búsqueda y los sensores (tareas 2.3 y 2.4) \\
+    \texttt{etiquetas\_itm.py} & Etiqueta 100\,000 pares con Longley-Rice y Bullington (Fase 3) \\
+    \texttt{figuras\_articulo.py} & Genera las figuras del artículo en \texttt{tex/images/} \\
+    \midrule
+    \multicolumn{2}{l}{\textit{Archivos nuevos, por agregar al repositorio}} \\
+    \texttt{prueba\_itm.py} & Prueba de tiempo y validez del modelo Longley-Rice sobre los pares del cuaderno \\
+    \texttt{main.tex}, \texttt{References.bib} & Artículo en formato IEEE (Institute of Electrical and Electronics Engineers) y sus referencias \\
+    \midrule
+    \multicolumn{2}{l}{\textit{Obsoletos: se pueden borrar}} \\
+    \texttt{mde\_llano\_grande.tif} (en la raíz) & Primera versión del mapa de alturas, reemplazada por la \texttt{v2} \\
+    \texttt{mde\_curvas.py}, \texttt{mapa\_curvas.py} & Borradores previos al cuaderno \\
+    \texttt{.DS\_Store} & Archivos automáticos de macOS, sin contenido útil \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{Cómo repetir lo que ya está hecho}
+% =====================================================================
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+    \item \textbf{Obtener el repositorio} \texttt{LoRa\_ML-Model} (clonarlo con Git o descomprimir el \texttt{.zip}).
+    \item \textbf{Instalar Python} 3.11 o más reciente. El cuaderno se ejecutó con Python 3.13.
+    \item \textbf{Crear un entorno e instalar las bibliotecas.} Abrir una terminal en la carpeta del cuaderno (\texttt{Proyecto/}\allowbreak\texttt{RecopilacionDeDatos/}) y ejecutar:
+\begin{verbatim}
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+                            # incluye itmlogic (Longley-Rice)
+\end{verbatim}
+    \item \textbf{Abrir el cuaderno} con \texttt{jupyter lab} \textbf{desde esa misma carpeta}. El cuaderno busca los archivos relativos a la carpeta donde se abre; si se abre desde otra, no los encuentra.
+    \item \textbf{Ejecutar todo} (menú \textit{Run} → \textit{Run All Cells}). Tarda unos 3 minutos en una computadora portátil. Si faltan los archivos de curvas, los descarga solo del servicio WFS (Web Feature Service, servicio web de datos geográficos) del SNIT (Sistema Nacional de Información Territorial); para eso necesita internet.
+    \item \textbf{Comprobar que salió igual:} el cuaderno imprime una huella SHA-256 (\textit{Secure Hash Algorithm}, un código que identifica el contenido de un archivo) de cada conjunto de datos. Con la misma semilla, la huella debe ser idéntica.
+    \item \textbf{Probar el modelo Longley-Rice:}
+\begin{verbatim}
+python prueba_itm.py datos/procesados 300
+\end{verbatim}
+    Calcula la pérdida de señal de 300 pares con el modelo Longley-Rice y la compara con la del cuaderno.
+\end{enumerate}
+
+% =====================================================================
+\section{El flujo completo}
+% =====================================================================
+
+\begin{center}
+\begin{tikzpicture}[
+    paso/.style={draw=SteelBlue, fill=AliceBlue, rounded corners, align=center, minimum height=1.4cm, text width=2.5cm, font=\small},
+    flecha/.style={-{Stealth[length=2.5mm]}, thick, SteelBlue}]
+    \node[paso, fill=Honeydew, draw=ForestGreen] (f1) {\textbf{Fase 1} \textcolor{ForestGreen}{(hecha)}\\Curvas de nivel → mapa de alturas};
+    \node[paso, right=0.45cm of f1, fill=Honeydew, draw=ForestGreen] (f2) {\textbf{Fase 2} \textcolor{ForestGreen}{(hecha)}\\Elegir pares gateway--sensor};
+    \node[paso, right=0.45cm of f2, fill=Honeydew, draw=ForestGreen] (f3) {\textbf{Fase 3} \textcolor{ForestGreen}{(hecha)}\\Calcular la pérdida con física};
+    \node[paso, right=0.45cm of f3] (f4) {\textbf{Fase 4}\\Entrenar el modelo rápido};
+    \node[paso, below=0.9cm of f4] (f5) {\textbf{Fase 5}\\Buscar la mejor ubicación};
+    \node[paso, left=0.45cm of f5] (f6) {\textbf{Fase 6}\\Comparar con la selección manual};
+    \draw[flecha] (f1) -- (f2);
+    \draw[flecha] (f2) -- (f3);
+    \draw[flecha] (f3) -- (f4);
+    \draw[flecha] (f4) -- (f5);
+    \draw[flecha] (f5) -- (f6);
+\end{tikzpicture}
+\end{center}
+
+\begin{caja}{Decisiones tomadas el 26 de octubre}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Modelo físico:} Longley-Rice, como dice la propuesta, calculado con la biblioteca de Python \texttt{itmlogic}. Usa el mismo algoritmo que el programa SPLAT!, que se usará para verificar algunos enlaces.
+    \item \textbf{Un solo gateway}, como dice la propuesta. El cuaderno plantea buscar varios gateways; eso queda como trabajo futuro.
+    \item \textbf{Cambios pequeños respecto a la propuesta}, todos declarados en el artículo: interpolación Clough--Tocher en vez de lineal; validación por cuadrantes; enlaces de menos de 1~km calculados con otro modelo; zona de búsqueda reducida alrededor del Living Lab.
+\end{itemize}
+\end{caja}
+
+\begin{alerta}{Por qué no basta el modelo que ya trae el cuaderno}
+El cuaderno calcula la pérdida con el método de Bullington, que es muy rápido: 34~$\mu$s (microsegundos) por par. Con un modelo tan rápido, entrenar un modelo de aprendizaje automático para acelerarlo no tiene sentido, y eso es justamente lo que promete la pregunta de investigación. El modelo Longley-Rice tardó 0,74~ms (milisegundos) por par en la computadora del proyecto, unas 6 veces más que Bullington en esa misma computadora (la prueba anterior estimaba 16). Con él, el modelo rápido puede ahorrar tiempo, pero solo si calcular sus descriptores y predecir cuesta bastante menos que eso (tarea 4.4).
+\end{alerta}
+
+% =====================================================================
+\section{Plan de trabajo por fase}
+\label{sec:plan}
+% =====================================================================
+
+La columna \textbf{Propuesta vs.\ cuaderno} dice en qué se diferencian nuestra propuesta y el cuaderno de Henoc; un guion (---) significa que no hay diferencia. La columna \textbf{Responsable} queda en blanco para repartir.
+
+\begin{landscape}
+
+\subsection[Fase 1. Datos topográficos y MDE (completada)]{\sout{Fase 1. Datos topográficos y MDE (modelo digital de elevación)} \quad \textcolor{ForestGreen}{Completada y verificada el 28 de octubre}}
+
+\begin{fase}
+\sout{1.1} & \sout{Descargar las curvas de nivel} &
+\textcolor{gray}{Hecho: 10\,765 tramos de curva de Llano Grande, cotas de 1440 a 3160~m, descargados del WFS (Web Feature Service, servicio web de datos geográficos) del SNIT (Sistema Nacional de Información Territorial) y revisados automáticamente} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{La propuesta decía usar QGIS (programa de mapas) a mano; el cuaderno lo hace con código, que es más fácil de repetir} &
+\textcolor{gray}{Sección 2.2 del cuaderno; descarga sola si el archivo no existe. Resultados en \texttt{RecopilaciónDeDatos/}\allowbreak\texttt{01\_curvas\_nivel/}} & \\
+\addlinespace
+\sout{1.2} & \sout{Construir el MDE (modelo digital de elevación, el mapa de alturas)} &
+\textcolor{gray}{Hecho: interpolación Clough--Tocher, \textbf{decisión definitiva del estudio}; error de 3,84~m en curvas retenidas, frente a 4,88~m de la interpolación lineal. Figuras del MDE y de la comparación ya en el artículo} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{La propuesta decía interpolación lineal; el estudio usa Clough--Tocher porque dio menos error (declarado en el artículo)} &
+\textcolor{gray}{Sección 2.3 del cuaderno; archivo \texttt{RecopilaciónDeDatos/}\allowbreak\texttt{02\_mde/datos/}\allowbreak\texttt{mde\_llano\_grande.tif}; figuras en \texttt{tex/images/}} & \\
+\addlinespace
+\sout{1.3} & \sout{Verificar que el mapa es de Llano Grande} &
+\textcolor{gray}{Hecho: \texttt{verificar\_ubicacion.py} dibuja el recuadro sobre OpenStreetMap y las curvas sobre imagen satelital, y comprueba automáticamente que Llano Grande y Tierra Blanca caen dentro y que el terreno sube hacia el volcán Irazú} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{---} &
+\textcolor{gray}{Script \texttt{RecopilaciónDeDatos/}\allowbreak\texttt{verificar\_ubicacion.py}; figura \texttt{tex/images/}\allowbreak\texttt{area\_estudio.png} (figura 1 del artículo)} & \\
+\end{fase}
+
+\begin{caja}{Cómo se verificó la Fase 1}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Cifras:} se volvió a ejecutar todo el flujo con \texttt{generar\_datos.py}. Todas las cifras de la Fase 1 del artículo coinciden (tramos, cotas, error de cada interpolador, pendiente mediana de 15,7°), y las huellas SHA-256 de los conjuntos eran idénticas a las del cuaderno. Desde la tarea 2.1 ya no coinciden, porque cambiaron las alturas de antena.
+    \item \textbf{Ubicación:} el centro de Llano Grande según OpenStreetMap queda a 1,3~km del centro del recuadro, y el de Tierra Blanca a 3,5~km. La ladera del MDE sube hacia el noreste (rumbo 42°), a 14° de la dirección del cráter del Irazú, que está 9,4~km al noreste, fuera del recuadro.
+    \item \textbf{Interpolador:} Clough--Tocher queda fijo en el código; si un cambio futuro hiciera que dejara de ser el de menor error, el script se detiene y avisa.
+\end{itemize}
+\end{caja}
+
+\subsection[Fase 2. Escenarios de simulación (completada; Living Lab provisional)]{\sout{Fase 2. Escenarios de simulación} \quad \textcolor{ForestGreen}{Completada el 28 de octubre} \textcolor{Chocolate}{(falta la ubicación real del Living Lab)}}
+
+\begin{fase}
+\sout{2.1} & \sout{Ajustar las alturas de antena} &
+\textcolor{gray}{Hecho: gateway sorteado entre 4, 6, 12, 18, 24 y 30~m (4~m como valor base) y sensor a 1~m, como en la Tabla~3 del artículo. Los 795\,244 pares se volvieron a generar con esas alturas} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{El cuaderno usa gateway de 6 a 30~m y sensor a 1,5~m; no se modificó, el cambio está en \texttt{generar\_datos.py}} &
+\textcolor{gray}{\texttt{ALTURAS\_GW} y \texttt{H\_NODO} en \texttt{RecopilaciónDeDatos/}\allowbreak\texttt{generar\_datos.py}. Con las nuevas alturas: 19,8~\% de pares con línea de vista, pérdida mediana de 132,6~dB} & \\
+\addlinespace
+\sout{2.2} & \sout{Elegir los pares de entrenamiento} &
+\textcolor{gray}{Hecho: 3000 ubicaciones posibles de gateway, repartidas en 27 tipos de terreno, con hasta 200 sensores cada una en ocho rangos de distancia (100~m a 7~km); 595\,244 pares en Llano Grande} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{--- (la propuesta no detallaba cómo elegirlos; el cuaderno lo hace bien)} &
+\textcolor{gray}{Sección 2.6 del cuaderno; resultados en \texttt{RecopilaciónDeDatos/}\allowbreak\texttt{05\_muestreo/}} & \\
+\addlinespace
+2.3 & Definir la zona de búsqueda del gateway &
+Hecho de forma provisional: recuadro $\Omega$ de 4,5 × 4,5~km (202\,500 ubicaciones posibles del gateway), centrado en el \textbf{centro del recuadro de estudio} (9,934°~N, 83,919°~O) &
+\textbf{Las coordenadas reales del Living Lab} &
+El cuaderno no la define &
+Cambiar \texttt{LIVING\_LAB} y \texttt{PROVISIONAL} en \texttt{RecopilaciónDeDatos/}\allowbreak\texttt{escenarios\_optimizacion.py} y volver a ejecutarlo junto con \texttt{figuras\_articulo.py}. La diagonal (6,4~km) no pasa de los 7~km del entrenamiento & \\
+\addlinespace
+\sout{2.4} & \sout{Definir los sensores que hay que cubrir} &
+\textcolor{gray}{Hecho con la opción simple: una cuadrícula de 18 × 18 = 324 sensores, uno cada 250~m dentro de $\Omega$, a 1~m del suelo (81 en cada cuadrante)} &
+\textcolor{gray}{Nada. La opción mejor (solo cultivos y pastos del IGN) queda como trabajo futuro en el artículo} &
+\textcolor{gray}{El cuaderno no los define} &
+\textcolor{gray}{\texttt{RecopilaciónDeDatos/}\allowbreak\texttt{09\_escenarios\_optimizacion/}\allowbreak\texttt{datos/sensores.csv} (también \texttt{.gpkg} para QGIS); figura \texttt{tex/images/}\allowbreak\texttt{zona\_busqueda.png}} & \\
+\end{fase}
+
+\begin{caja}{Datos de la Fase 2 que usarán las fases siguientes}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Zona de búsqueda:} \texttt{09\_escenarios\_optimizacion/datos/zona\_busqueda.json} tiene el recuadro en CRTM05 y en latitud y longitud, y las celdas del MDE que lo forman.
+    \item \textbf{Sensores:} \texttt{sensores.csv} tiene, por cada sensor, sus coordenadas, su celda del MDE, su elevación, pendiente y cuadrante.
+    \item \textbf{Distancias:} con una malla de candidatas cada 100~m (tarea 6.2), la distancia gateway--sensor va de 0 a 6,1~km, con una mediana de 2,3~km. Solo el 0,15~\% de los pares mide menos de 100~m, el mínimo del entrenamiento; son sensores casi al pie del gateway.
+\end{itemize}
+\end{caja}
+
+\subsection[Fase 3. Modelo físico y conjunto de datos sintético (casi completa)]{Fase 3. Modelo físico y conjunto de datos sintético \quad \textcolor{ForestGreen}{Hecha el 28 de octubre} \textcolor{Chocolate}{(pendientes: SPLAT! y justificar los 100\,000 pares)}}
+
+\begin{fase}
+\sout{3.1} & \sout{Cambiar el modelo físico a Longley-Rice} &
+\textcolor{gray}{Hecho: \texttt{etiquetas\_itm.py} calcula Longley-Rice (también llamado ITM, \textit{Irregular Terrain Model}, modelo de terreno irregular) con \texttt{itmlogic} para todos los pares de 1~km o más} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{La propuesta usa Longley-Rice; el cuaderno usa Bullington. El cuaderno no se modificó} &
+\textcolor{gray}{Script \texttt{RecopilaciónDeDatos/}\allowbreak\texttt{etiquetas\_itm.py}; resultados en \texttt{10\_etiquetas\_itm/}. \texttt{itmlogic} ya está en \texttt{requirements.txt}} & \\
+\addlinespace
+\sout{3.2} & \sout{Enlaces de menos de 1~km} &
+\textcolor{gray}{Hecho: los pares de menos de 1~km (39,5~\%) conservan la pérdida de Bullington} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{---} &
+\textcolor{gray}{Ojo: al cruzar 1~km la pérdida salta unos 13~dB, porque el ITM da más pérdida que Bullington (ver la caja de abajo)} & \\
+\addlinespace
+\sout{3.3} & \sout{Elegir la refractividad del aire ($N_0$)} &
+\textcolor{gray}{Hecho: $N_0 = 365$, de la recomendación UIT-R P.453-14 (mapas de febrero, 360, y agosto, 370, sobre Costa Rica). Ya no hay avisos de refractividad fuera de rango} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{---} &
+\textcolor{gray}{La recomendación dice usar esos mapas si no hay datos locales. Cambiar $N_0$ en $\pm 10$ mueve la pérdida menos de 0,15~dB} & \\
+\addlinespace
+3.4 & Verificar con SPLAT! &
+Nada &
+\textbf{Comparar unos 20 enlaces calculados con \texttt{itmlogic} y con SPLAT!} (pospuesto por decisión del grupo) &
+--- &
+Usar los mismos parámetros de \texttt{etiquetas\_itm.py} ($N_0 = 365$, suelo $\varepsilon_r = 15$, $\sigma = 0{,}005$, clima ecuatorial, polarización vertical) y pares de \texttt{pares\_itm\_llano\_grande\_muestra.csv} & \\
+\addlinespace
+3.5 & Generar el conjunto de datos con Longley-Rice &
+Hecho: \textbf{100\,000 pares} de Llano Grande, sorteados manteniendo la proporción de los 27 tipos de terreno del gateway y los 8 rangos de distancia: 60\,541 con Longley-Rice y 39\,459 con Bullington &
+\textbf{Buscar literatura que justifique el tamaño del conjunto} (por ahora es una decisión del grupo) &
+--- &
+\texttt{10\_etiquetas\_itm/datos/}\allowbreak\texttt{pares\_itm\_llano\_grande.npz} (para entrenar) y \texttt{.csv.gz} (todas las columnas). La curva de aprendizaje con Bullington ya indica que con unos 20\,000 pares el modelo aprende casi todo & \\
+\addlinespace
+\sout{3.6} & \sout{Medir el tiempo de Longley-Rice} &
+\textcolor{gray}{Hecho en la computadora del proyecto: 0,74~ms por par en un solo núcleo (1000 pares seguidos), frente a 123~$\mu$s de Bullington: unas \textbf{6 veces} más, no 16} &
+\textcolor{gray}{Nada} &
+\textcolor{gray}{---} &
+\textcolor{gray}{Los 60\,541 pares se calcularon en 6~s con 12 procesos} & \\
+\end{fase}
+
+\begin{alerta}{Tres hallazgos de la Fase 3 que el grupo debe discutir}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Longley-Rice es solo unas 6 veces más lento que Bullington}, no 16. La prueba anterior, en otra computadora, pasaba alturas y distancias en precisión simple (float32), y eso además cambia el resultado de \texttt{itmlogic} hasta en 4,5~dB; \texttt{etiquetas\_itm.py} usa precisión doble. Con solo 6 veces de diferencia, el modelo rápido ahorra tiempo únicamente si calcular sus descriptores y predecir cuesta bastante menos de 0,74~ms (tarea 4.4).
+    \item \textbf{En el 92,6~\% de los pares Longley-Rice avisa que sus resultados son probablemente inválidos} (código 3: combinación de parámetros fuera de rango). La causa es casi siempre la misma: con antenas bajas en laderas empinadas, el horizonte está muy cerca de la antena. No se descartó ningún par; cada uno guarda su código en la columna \texttt{kwx}.
+    \item \textbf{Escalón en 1~km:} Longley-Rice da en mediana 13,3~dB más que Bullington, así que la etiqueta salta de 126,9 a 140,2~dB al pasar de 1~km. El modelo rápido lo aprenderá a partir de la distancia, pero hay que tenerlo en cuenta al interpretar la cobertura cerca de 1~km.
+\end{itemize}
+\end{alerta}
+
+\subsection{Fase 4. Modelo sustituto (el modelo rápido de aprendizaje automático)}
+
+\begin{fase}
+4.1 & Entrenar los modelos &
+Una prueba con Gradient Boosting (potenciación del gradiente) sin ajustar: error de 2,41~dB (decibelios), con datos de Bullington y las alturas de la tarea 2.1 &
+Entrenar kNN (\textit{k-Nearest Neighbors}, $k$ vecinos más cercanos), Random Forest (bosque aleatorio) y Gradient Boosting con los datos de Longley-Rice &
+El cuaderno planea regresión regularizada, redes neuronales y SHAP (\textit{SHapley Additive exPlanations}, método para explicar modelos) para su curso; aquí usamos los modelos de la propuesta &
+Biblioteca scikit-learn. Entrenar con tres cuadrantes y probar en el cuarto, cuatro veces (sección 2.5 del cuaderno) & \\
+\addlinespace
+4.2 & Calcular la línea base &
+Modelo log-distancia (pérdida que solo depende de la distancia) con error de 15,8~dB, con datos de Bullington y las alturas de la tarea 2.1 &
+Recalcularlo con los datos de Longley-Rice &
+--- &
+Es la referencia mínima: un buen modelo debe tener mucho menos error que este & \\
+\addlinespace
+4.3 & Medir el error &
+Las fórmulas están en el artículo &
+Calcular RMSE (\textit{Root Mean Square Error}, raíz del error cuadrático medio) y MAE (\textit{Mean Absolute Error}, error absoluto medio) de cada modelo &
+--- &
+$\text{MAE} = \frac{1}{n}\sum |\hat{L}_i - L_i|$ y $\text{RMSE} = \sqrt{\frac{1}{n}\sum (\hat{L}_i - L_i)^2}$, donde $L_i$ es la pérdida calculada con Longley-Rice y $\hat{L}_i$ la que predice el modelo & \\
+\addlinespace
+4.4 & Medir el tiempo del modelo rápido &
+Nada &
+Tiempo por par del modelo rápido frente a Longley-Rice &
+--- &
+Contar el tiempo de calcular los descriptores más el de predecir, no solo el de predecir & \\
+\end{fase}
+
+\subsection{Fase 5. Optimización (búsqueda de la mejor ubicación)}
+
+\begin{fase}
+5.1 & Programar la función de cobertura &
+Las fórmulas están en el artículo &
+Programarla &
+--- &
+Un sensor está cubierto si su pérdida no pasa de $L_{\max} = 18 - S_{\text{SF}} - M_{\text{seg}}$ (ver la tabla al final de esta sección). La cobertura $C(g)$ es el porcentaje de sensores cubiertos & \\
+\addlinespace
+5.2 & GA (\textit{Genetic Algorithm}, algoritmo genético) &
+Nada &
+Programarlo &
+La propuesta busca un gateway; el cuaderno, varios. Nos quedamos con uno &
+Cada ``individuo'' es una ubicación posible. Por ejemplo, 40 individuos durante 50 generaciones, usando el modelo rápido para calcular la cobertura & \\
+\addlinespace
+5.3 & PSO (\textit{Particle Swarm Optimization}, optimización por enjambre de partículas) &
+Nada &
+Programarlo &
+--- &
+Mismo problema que el algoritmo genético, para comparar ambos métodos & \\
+\addlinespace
+5.4 & Repetir para cada escenario &
+Nada &
+Correr con márgenes de seguridad de 0, 5 y 10~dB, y con SF7 y SF12 (SF: \textit{spreading factor}, factor de dispersión) &
+--- &
+Ambos algoritmos tienen azar: correr cada escenario unas 10 veces y reportar promedio y desviación & \\
+\addlinespace
+5.5 & Confirmar con Longley-Rice &
+Nada &
+Recalcular la mejor ubicación con Longley-Rice &
+--- &
+Así se comprueba que el resultado no es un error del modelo rápido & \\
+\end{fase}
+
+\subsection{Fase 6. Comparación con la selección manual}
+
+\begin{fase}
+6.1 & Elegir candidatas ``a mano'' &
+Nada &
+Cinco ubicaciones elegidas como lo haría una persona &
+--- &
+Por ejemplo: el punto más alto, el centro del recuadro, el Living Lab y dos cumbres visibles. Se evalúan con Longley-Rice & \\
+\addlinespace
+6.2 & Evaluar toda la zona con Longley-Rice &
+Nada &
+Una cuadrícula de candidatas cada 100~m evaluada con Longley-Rice &
+--- &
+Es la mejor respuesta posible en esa cuadrícula. 2025 candidatas × 324 sensores = 656\,100 pares $\approx$ 6 minutos & \\
+\addlinespace
+6.3 & Comparar los métodos &
+Nada &
+Tabla con la cobertura, el peor margen, la brecha $\Delta$ y el tiempo de cada método &
+--- &
+$\Delta$ = cobertura de la cuadrícula completa menos cobertura del método. Cuanto más cerca de 0, mejor & \\
+\addlinespace
+6.4 & Mapa de cobertura &
+Nada &
+Una figura del terreno con los sensores cubiertos y sin cubrir, la mejor ubicación y las candidatas manuales &
+--- &
+Es la figura más importante para la presentación & \\
+\end{fase}
+
+\subsection{Entregables y orden del repositorio}
+
+\begin{fase}
+7.1 & Completar el artículo (\texttt{lora.tex}) &
+Versión en formato IEEE (Institute of Electrical and Electronics Engineers) con todo lo hecho &
+Todo lo marcado en rojo como \textit{Pendiente}: correos, $N_0$, coordenadas, tablas de resultados y discusión &
+--- &
+Para ocultar las marcas en la versión final, cambiar la definición de \texttt{\textbackslash pendiente} en el preámbulo & \\
+\addlinespace
+7.2 & Presentación del jueves &
+La presentación de la propuesta &
+4 o 5 diapositivas de resultados preliminares &
+--- &
+Orden sugerido: mapa de alturas, costo de Longley-Rice frente a Bullington, error del modelo rápido, mapa de cobertura y siguientes pasos & \\
+\addlinespace
+7.3 & Ordenar el repositorio &
+Todo el código y los datos &
+Borrar los archivos obsoletos (\texttt{itmlogic} ya está en \texttt{requirements.txt}); poner ambas curvas en \texttt{datos/crudos/}; subir \texttt{prueba\_itm.py} y el artículo &
+--- &
+Así cualquier persona puede repetir todo con los pasos de la sección de replicación & \\
+\end{fase}
+
+\end{landscape}
+
+\subsection*{Tabla de apoyo para la tarea 5.1}
+
+Con los parámetros de la Tabla 2 del artículo, el dispositivo transmite con 14~dBm y cada antena suma 2~dBi, en total 18~dB a favor. Un sensor queda cubierto si la pérdida de su enlace no supera:
+\[
+    L_{\max} = 18 - S_{\text{SF}} - M_{\text{seg}}
+\]
+donde $S_{\text{SF}}$ es la sensibilidad del receptor y $M_{\text{seg}}$ el margen de seguridad.
+
+\begin{center}
+\begin{tabular}{lccc}
+    \toprule
+    \textbf{Pérdida máxima tolerable} & $M_{\text{seg}} = 0$~dB & $M_{\text{seg}} = 5$~dB & $M_{\text{seg}} = 10$~dB \\
+    \midrule
+    SF7 (sensibilidad $-123$~dBm) & 141~dB & 136~dB & 131~dB \\
+    SF12 (sensibilidad $-136$~dBm) & 154~dB & 149~dB & 144~dB \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================
+\section{Glosario}
+\label{sec:glosario}
+% =====================================================================
+
+\small
+\begin{xltabular}{\linewidth}{P{4.2cm}Y}
+    \toprule
+    \textbf{Término} & \textbf{Qué significa} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Término} & \textbf{Qué significa} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    LoRa & \textit{Long Range}: tecnología de radio de largo alcance y bajo consumo para sensores \\
+    LoRaWAN & \textit{Long Range Wide Area Network}: el protocolo de red que usa LoRa para que los sensores envíen datos a un gateway \\
+    Gateway & Antena receptora que recibe los datos de los sensores y los envía a internet \\
+    Sensor, nodo o dispositivo final & El aparato en el campo que mide algo (humedad, temperatura) y lo transmite \\
+    Living Lab & Laboratorio en campo en Llano Grande alrededor del cual se ubica el estudio \\
+    Curvas de nivel & Líneas de un mapa que unen puntos de la misma altura; aquí, cada 10~m \\
+    MDE & Modelo digital de elevación: mapa de alturas en forma de cuadrícula; aquí, celdas de 10~m \\
+    Interpolación & Estimar la altura entre dos curvas de nivel \\
+    TIN & \textit{Triangulated Irregular Network}, red de triángulos irregulares: la interpolación lineal más simple \\
+    Clough--Tocher & Interpolación más suave que la lineal; la que se eligió porque dio menos error \\
+    IGN & Instituto Geográfico Nacional de Costa Rica, que publica las curvas de nivel \\
+    SNIT & Sistema Nacional de Información Territorial, el portal donde el IGN publica sus mapas \\
+    WFS & \textit{Web Feature Service}, servicio web de datos geográficos: la forma de descargar las curvas por internet \\
+    CRTM05 (EPSG:8908) & Sistema de coordenadas oficial de Costa Rica, en metros. EPSG (\textit{European Petroleum Survey Group}) es el registro internacional que le asigna el código 8908 \\
+    GeoTIFF & Formato de imagen que además guarda en qué lugar del mundo está la imagen \\
+    Perfil topográfico & Las alturas del terreno a lo largo de la línea recta entre el gateway y un sensor \\
+    Pérdida de trayecto & Cuánta señal se pierde en el camino entre dos antenas, en dB \\
+    dB, dBm, dBi & Decibelio (relación de potencias), decibelio-milivatio (potencia absoluta) y decibelio isotrópico (ganancia de una antena) \\
+    SF & \textit{Spreading factor}, factor de dispersión: de SF7 a SF12. Más alto llega más lejos, pero transmite más lento \\
+    Sensibilidad & La señal más débil que el receptor todavía entiende \\
+    Margen de enlace & Potencia que llega menos sensibilidad. Si es positivo, el enlace funciona según el modelo \\
+    Margen de seguridad ($M_{\text{seg}}$) & Colchón extra de margen para lo que el modelo no ve, como árboles o lluvia; probamos 0, 5 y 10~dB \\
+    Zona de Fresnel & Región en forma de elipse alrededor de la línea recta entre antenas, donde viaja la mayor parte de la señal; debe quedar al menos un 60~\% libre \\
+    Línea de vista & Cuando no hay terreno en la línea recta entre las dos antenas \\
+    Modelo físico & Cálculo de la pérdida con ecuaciones de física de ondas de radio aplicadas al terreno. No usa antenas reales \\
+    ITM o Longley-Rice & \textit{Irregular Terrain Model}, modelo de terreno irregular: el modelo físico principal del estudio. Válido desde 1~km \\
+    Bullington & Modelo físico más simple, de la recomendación UIT-R P.526; lo usamos para enlaces de menos de 1~km \\
+    UIT-R & Sector de Radiocomunicaciones de la Unión Internacional de Telecomunicaciones, que publica las recomendaciones P.526, P.453 y otras \\
+    Refractividad ($N_0$) & Cuánto se curva la señal en el aire; Longley-Rice la necesita como dato \\
+    SPLAT! & Programa de código abierto que calcula Longley-Rice; lo usamos para verificar \\
+    \texttt{itmlogic} & Biblioteca de Python que calcula Longley-Rice; la usamos para generar los datos \\
+    Descriptores & Las diez medidas del perfil topográfico que recibe el modelo rápido como entrada (distancia, obstáculos, etc.) \\
+    Modelo sustituto & Modelo de aprendizaje automático que aprende a imitar al modelo físico y responde mucho más rápido \\
+    kNN & \textit{k-Nearest Neighbors}, $k$ vecinos más cercanos: predice con el promedio de los casos más parecidos; es la línea base \\
+    Random Forest & Bosque aleatorio: combina muchos árboles de decisión \\
+    Gradient Boosting & Potenciación del gradiente: árboles de decisión que se corrigen uno a otro \\
+    Log-distancia & Modelo empírico en el que la pérdida solo depende de la distancia; es la referencia mínima \\
+    RMSE & \textit{Root Mean Square Error}, raíz del error cuadrático medio: error típico en dB; castiga más los errores grandes \\
+    MAE & \textit{Mean Absolute Error}, error absoluto medio: error promedio en dB \\
+    Validación por cuadrantes & Entrenar con tres cuartos del terreno y probar en el cuarto restante, para medir si el modelo funciona en terreno que no vio \\
+    GA & \textit{Genetic Algorithm}, algoritmo genético: búsqueda que imita la evolución (selección, cruce y mutación) \\
+    PSO & \textit{Particle Swarm Optimization}, optimización por enjambre de partículas: búsqueda que imita a una bandada \\
+    Cobertura $C(g)$ & Porcentaje de sensores cubiertos con el gateway en la ubicación $g$ \\
+    Margen mínimo $M_{\min}(g)$ & Margen del sensor en peor condición; sirve para desempatar \\
+    Brecha $\Delta$ & Cuánta cobertura le falta a un método para llegar a la mejor respuesta de la cuadrícula completa \\
+    Semilla & Número que fija el azar del código, para que dos ejecuciones den exactamente lo mismo \\
+    SHA-256 & \textit{Secure Hash Algorithm} de 256 bits: código que identifica el contenido de un archivo \\
+    Cuaderno de Jupyter & Archivo \texttt{.ipynb} que mezcla texto, código y resultados; ver la sección 3 \\
+    IEEE & \textit{Institute of Electrical and Electronics Engineers}: el formato del artículo \\
+\end{xltabular}
+
+\end{document}

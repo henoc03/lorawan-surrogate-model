@@ -1,0 +1,11 @@
+,versión
+python,3.12.3
+máquina,x86_64
+numpy,2.5.4
+scipy,1.18.1
+pandas,3.0.6
+geopandas,1.2.0
+shapely,2.2.0
+rasterio,1.5.2
+matplotlib,3.11.2
+sklearn,1.9.1

@@ -1,0 +1,13 @@
+,"Llano Grande, mediana","Los Santos norte, mediana",KS entre zonas
+dist_m,1820.9887,1999.9250,0.0814
+desnivel_m,1.8940,2.8493,0.0263
+h_ant_gw_m,18.0000,18.0000,0.0006
+los,0.0000,0.0000,0.0439
+despeje_fresnel_min,-2.7807,-4.9915,0.1881
+h_obst_dom_m,20.5586,38.2893,0.1626
+pos_obst_dom,0.7234,0.6774,0.0444
+n_obstrucciones,1.0000,2.0000,0.0439
+frac_obstruida,0.3415,0.4061,0.0539
+rugosidad_m,22.5007,33.5505,0.1920
+perdida_difraccion_db,37.5077,43.1589,0.1631
+perdida_db,132.6009,139.2332,0.1310

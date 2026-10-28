@@ -1,0 +1,370 @@
+Ejecución del 2026-10-28 16:14:21. Salida en /home/mikelbonsu/Documents/Investigación/LoRa_ML-Model/Proyecto/RecopilacionDeDatos/RecopilaciónDeDatos
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+2.1 Recursos
+════════════════════════════════════════════════════════════════════════════════════════════════════
+           versión
+python      3.12.3
+máquina     x86_64
+numpy        2.5.4
+scipy       1.18.1
+pandas       3.0.6
+geopandas    1.2.0
+shapely      2.2.0
+rasterio     1.5.2
+matplotlib  3.11.2
+sklearn      1.9.1
+  → 00_entorno/tablas/versiones.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+2.2 Adquisición y validación de las curvas de nivel
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Llano Grande: archivo local, 23 MB (/home/mikelbonsu/Documents/Investigación/LoRa_ML-Model/Proyecto/RecopilacionDeDatos/CurvasNivelLlanoGrande.json)
+Los Santos norte: archivo local, 22 MB (/home/mikelbonsu/Documents/Investigación/LoRa_ML-Model/Proyecto/RecopilacionDeDatos/datos/crudos/CurvasNivelLosSantos.json)
+                                       Llano Grande  Los Santos norte
+Tramos descargados                        10,765.00          9,423.00
+Cota mínima (m)                            1,440.00          1,280.00
+Cota máxima (m)                            3,160.00          2,610.00
+Curvas índice (A02)                        2,238.00          1,829.00
+Longitud descargada (km)                   4,201.87          5,868.38
+Holgura mínima fuera del recuadro (m)        456.87            749.95
+Tramos de menos de 1 m                     1,724.00            342.00
+  de ellos, de menos de 1 cm               1,699.00            309.00
+  longitud que suman (m)                      11.36             18.00
+Geometrías duplicadas                          0.00              0.00
+Tramos tras limpiar y recortar             9,102.00          9,094.00
+Longitud tras limpiar y recortar (km)      4,108.00          5,120.35
+  → 01_curvas_nivel/tablas/validacion_curvas.csv
+  → 01_curvas_nivel/datos/curvas_limpias_llano_grande.gpkg
+  → 01_curvas_nivel/datos/curvas_limpias_los_santos.gpkg
+  → 01_curvas_nivel/figuras/fig01_curvas_nivel.png
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+2.3 Construcción del modelo digital de elevación
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Interpolación de los cuatro candidatos en las dos zonas: 30.1 s
+                           En cota de curva (%)  Celdas planas (%)  Décimo más lleno de z mod 10 (%)  RMSE en curvas retenidas (m)  ± entre repeticiones  Sesgo (m)  Error p95 (m)
+TIN lineal                                14.51               5.14                             21.87                          4.88                  0.02      -0.28          10.00
+Clough–Tocher                              2.52               0.19                             12.98                          3.84                  0.08      -0.05           8.09
+TIN + gaussiano                            3.67               0.96                             12.74                          5.07                  0.04      -0.22          10.31
+Clough–Tocher + gaussiano                  1.39               0.04                             11.87                          3.94                  0.09      -0.01           8.31
+  → 02_mde/tablas/comparacion_interpoladores.csv
+Interpolador del estudio: Clough–Tocher
+TIN lineal de este cuaderno frente al MDE anterior: diferencia media 0.043 m, máxima 8.0 m, 1.18 % de las celdas difieren más de 0,5 m
+  → 02_mde/figuras/fig02_escalonamiento_mde.png
+  → 02_mde/datos/candidatos/llano_grande_tin_lineal.tif
+  → 02_mde/datos/candidatos/llano_grande_clough_tocher.tif
+  → 02_mde/datos/candidatos/llano_grande_tin_gaussiano.tif
+  → 02_mde/datos/candidatos/llano_grande_clough_tocher_gaussiano.tif
+  → 02_mde/datos/mde_llano_grande.tif
+  → 02_mde/datos/mde_los_santos.tif
+                                                          Llano Grande    Los Santos norte
+Archivo                                           mde_llano_grande.tif  mde_los_santos.tif
+Tamaño (MB)                                                       3.36                3.33
+En cota de curva (%)                                             14.51               16.10
+Celdas planas (%)                                                 5.14                5.74
+Décimo más lleno de z mod 10 (%)                                 21.87               23.20
+En cota de curva (%) → Clough–Tocher                              2.52                2.16
+Celdas planas (%) → Clough–Tocher                                 0.19                0.26
+Décimo más lleno de z mod 10 (%) → Clough–Tocher                 12.98               12.63
+  → 02_mde/tablas/mde_guardados.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+2.4 Análisis exploratorio del terreno
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Llano Grande: celdas a más de 50 m de cualquier curva 1.15 %, con pendiente menor de 2° 2.29 %, laderas que miran al S o SO 46 %
+  → 03_terreno/datos/llano_grande/pendiente_grados.tif
+  → 03_terreno/datos/llano_grande/orientacion_grados.tif
+  → 03_terreno/datos/llano_grande/tpi_m.tif
+  → 03_terreno/datos/llano_grande/distancia_curva_m.tif
+  → 03_terreno/datos/llano_grande/relieve_sombreado.tif
+Los Santos norte: celdas a más de 50 m de cualquier curva 0.62 %, con pendiente menor de 2° 1.81 %, laderas que miran al S o SO 18 %
+  → 03_terreno/datos/los_santos/pendiente_grados.tif
+  → 03_terreno/datos/los_santos/orientacion_grados.tif
+  → 03_terreno/datos/los_santos/tpi_m.tif
+  → 03_terreno/datos/los_santos/distancia_curva_m.tif
+  → 03_terreno/datos/los_santos/relieve_sombreado.tif
+                                         mínimo       p5  mediana    media      p95   máximo
+Elevación (m)         Llano Grande     1,432.00 1,562.88 2,037.91 2,092.80 2,810.59 3,160.97
+Pendiente (°)         Llano Grande         0.00     3.63    15.72    18.85    43.16    76.21
+TPI (m)               Llano Grande       -89.85   -24.18     0.78     0.04    20.89    71.03
+Distancia a curva (m) Llano Grande         0.00     0.00    10.00     9.28    30.00   177.20
+Elevación (m)         Los Santos norte 1,315.51 1,549.49 1,996.60 2,001.03 2,418.76 2,610.89
+Pendiente (°)         Los Santos norte     0.00     4.53    20.82    21.81    41.84    74.77
+TPI (m)               Los Santos norte   -67.73   -25.26     0.43    -0.03    23.48    61.92
+Distancia a curva (m) Los Santos norte     0.00     0.00     0.00     6.69    22.36   170.00
+  → 03_terreno/tablas/resumen_terreno.csv
+  → 03_terreno/figuras/fig03_morfologia.png
+  → 03_terreno/figuras/fig04_distribuciones_terreno.png
+La tendencia regional (un plano) explica el 90 % de la varianza de la elevación
+  → 03_terreno/figuras/fig05_semivariograma.png
+             Elevación sin tendencia  Pendiente  TPI
+distancia_m                                         
+50.00                           0.01       0.50 0.51
+150.00                          0.03       0.67 0.99
+250.00                          0.06       0.75 1.04
+350.00                          0.08       0.80 1.01
+450.00                          0.11       0.83 0.99
+550.00                          0.13       0.83 1.00
+650.00                          0.16       0.85 1.01
+750.00                          0.18       0.85 1.00
+850.00                          0.21       0.84 0.99
+950.00                          0.23       0.87 1.00
+1,050.00                        0.26       0.88 1.00
+1,150.00                        0.28       0.88 1.00
+1,250.00                        0.30       0.88 1.02
+1,350.00                        0.33       0.89 1.01
+1,450.00                        0.35       0.88 1.00
+1,550.00                        0.37       0.89 1.01
+1,650.00                        0.40       0.89 1.01
+1,750.00                        0.42       0.90 1.01
+1,850.00                        0.44       0.90 1.01
+1,950.00                        0.46       0.90 1.00
+2,050.00                        0.48       0.90 1.00
+2,150.00                        0.50       0.91 0.99
+2,250.00                        0.52       0.92 1.00
+2,350.00                        0.54       0.92 1.01
+2,450.00                        0.56       0.92 1.00
+2,550.00                        0.59       0.91 1.00
+2,650.00                        0.61       0.91 1.00
+2,750.00                        0.62       0.92 1.00
+2,850.00                        0.64       0.92 1.02
+2,950.00                        0.66       0.93 1.01
+3,050.00                        0.68       0.93 1.01
+3,150.00                        0.69       0.94 1.00
+3,250.00                        0.71       0.95 1.00
+3,350.00                        0.73       0.94 1.00
+3,450.00                        0.74       0.94 0.99
+3,550.00                        0.76       0.95 1.00
+3,650.00                        0.77       0.95 1.00
+3,750.00                        0.78       0.96 0.99
+3,850.00                        0.80       0.95 0.99
+3,950.00                        0.81       0.95 1.00
+4,050.00                        0.82       0.96 1.00
+4,150.00                        0.84       0.95 1.00
+4,250.00                        0.85       0.96 0.99
+4,350.00                        0.86       0.97 0.99
+4,450.00                        0.88       0.97 0.99
+4,550.00                        0.89       0.97 0.99
+4,650.00                        0.90       0.98 0.99
+4,750.00                        0.91       0.98 1.00
+4,850.00                        0.93       0.99 0.99
+4,950.00                        0.94       1.00 1.00
+  → 03_terreno/tablas/semivariograma.csv
+                         Distancia a la que alcanza el 80% de la varianza (m)  Distancia a la que alcanza el 95% de la varianza (m)
+Elevación sin tendencia                                              3,950.00                                                   NaN
+Pendiente                                                              450.00                                              3,750.00
+TPI                                                                    150.00                                                150.00
+  → 03_terreno/tablas/alcance_semivariograma.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+2.5 Partición: cuadrantes rotados y una zona externa
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  → 04_particion/datos/cuadrantes_llano_grande.tif
+  → 04_particion/figuras/fig06_cuadrantes.png
+                                   Área (km²)  Elevación media (m)  Pendiente media (°)  TPI, desviación estándar (m)
+Llano Grande, pliegue 0 (NO)            25.00             2,055.93                23.22                         17.02
+Llano Grande, pliegue 1 (NE)            25.00             2,597.94                22.81                         15.45
+Llano Grande, pliegue 2 (SO)            25.00             1,716.66                15.93                         10.89
+Llano Grande, pliegue 3 (SE)            25.00             2,000.67                13.44                          8.78
+Los Santos norte (prueba externa)      100.00             2,001.03                21.81                         14.65
+  → 04_particion/tablas/cuadrantes.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+2.6 Diseño del muestreo de pares gateway–nodo
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Llano Grande: 3,000 gateways, 595,244 pares
+Los Santos norte: 1,000 gateways, 200,000 pares
+Muestreo: 101.6 s
+  → 05_muestreo/datos/gateways_llano_grande.csv
+  → 05_muestreo/datos/gateways_los_santos.csv
+  → 05_muestreo/figuras/fig07_representatividad.png
+Estadístico KS de los gateways frente al terreno de su zona:
+           Llano Grande  Los Santos norte
+Elevación          0.02              0.03
+Pendiente          0.02              0.02
+TPI                0.03              0.03
+  → 05_muestreo/tablas/ks_gateways_vs_terreno.csv
+                         Gateways      Pares  Distancia mediana (m)  Distancia máxima (m)
+Llano Grande, pliegue 0    746.00 148,030.00               1,817.47              6,677.62
+Llano Grande, pliegue 1    775.00 153,797.00               1,811.08              6,817.04
+Llano Grande, pliegue 2    706.00 140,052.00               1,821.52              6,746.33
+Llano Grande, pliegue 3    773.00 153,365.00               1,835.76              6,880.76
+Los Santos norte         1,000.00 200,000.00               1,999.92              6,999.98
+  → 05_muestreo/tablas/pares_por_grupo.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+2.7 Descriptores del trayecto y etiquetas por simulación
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Todas las pruebas del simulador pasan.
+                      Caso  Simulador (dB)  Esperado (dB)  Pasa
+0     Terreno plano a 5 km          105.66         105.66  True
+1  Filo único con ν = -1.0            0.00           0.00  True
+2  Filo único con ν = +0.0            6.03           6.03  True
+3  Filo único con ν = +0.5           10.29          10.29  True
+4  Filo único con ν = +1.0           13.93          13.93  True
+5  Filo único con ν = +2.0           19.04          19.04  True
+  → 06_simulador/tablas/pruebas_simulador.csv
+Pico de memoria de un lote de 10,000 pares: 1,076 MB
+Tiempo de simulación de 795,244 pares: 97.8 s, 123 µs por par (36 % en extraer los perfiles del MDE)
+Proyección para 5 millones de pares: 10.3 minutos en este mismo equipo
+                                                   valor
+Pares simulados                                   795244
+Tamaño de lote                                     10000
+Pico de memoria de un lote (MB)                 1,075.61
+Tiempo total (s)                                   97.82
+Tiempo por par (µs)                               123.00
+Fracción en extraer perfiles (%)                   35.69
+Proyección para 5 millones de pares (min)          10.25
+Equipo                                     x86_64, Linux
+  → 06_simulador/tablas/rendimiento.csv
+  → 06_simulador/figuras/fig08_perfiles_ejemplo.png
+  → 06_simulador/datos/perfiles_ejemplo.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+2.8 Conjuntos de datos resultantes
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  → 07_conjuntos/datos/pares_llano_grande.npz
+  → 07_conjuntos/datos/pares_llano_grande_completo.csv.gz
+  → 07_conjuntos/datos/pares_llano_grande_muestra.csv
+  → 07_conjuntos/datos/pares_llano_grande.json
+Llano Grande: SHA-256 1d9a2326113dc610d553ac638df88bde46c5a377e0c2c6a509e136a8d96d2590
+  → 07_conjuntos/datos/pares_los_santos.npz
+  → 07_conjuntos/datos/pares_los_santos_completo.csv.gz
+  → 07_conjuntos/datos/pares_los_santos_muestra.csv
+  → 07_conjuntos/datos/pares_los_santos.json
+Los Santos norte: SHA-256 5725f439e892954a07386df48730b1dff486aff3e9b917d6b74c14a33ac7e502
+                                                                          Llano Grande                                                  Los Santos norte
+Papel                                                                       desarrollo                                                    prueba externa
+Pares                                                                           595244                                                            200000
+Columnas de X                                                                       10                                                                10
+Tamaño del .npz (MB)                                                             19.30                                                              6.50
+SHA-256               1d9a2326113dc610d553ac638df88bde46c5a377e0c2c6a509e136a8d96d2590  5725f439e892954a07386df48730b1dff486aff3e9b917d6b74c14a33ac7e502
+  → 07_conjuntos/tablas/resumen_conjuntos.csv
+                        min     25%      50%      75%      max     mean      std
+dist_m               100.00  480.10 1,820.99 3,640.01 6,880.76 2,150.93 1,708.88
+desnivel_m          -939.90 -112.11     1.89   117.97   944.16     4.27   252.80
+h_ant_gw_m             4.00    6.00    18.00    24.00    30.00    15.67     9.34
+los                    0.00    0.00     0.00     0.00     1.00     0.20     0.40
+despeje_fresnel_min  -31.50   -6.05    -2.78    -0.49     6.58    -3.97     4.94
+h_obst_dom_m         -76.12    2.37    20.56    55.85   444.78    43.05    63.00
+pos_obst_dom           0.00    0.36     0.72     0.92     1.00     0.64     0.31
+n_obstrucciones        0.00    1.00     1.00     3.00    16.00     2.03     1.88
+frac_obstruida         0.00    0.06     0.34     0.66     1.00     0.38     0.32
+rugosidad_m            0.00    9.93    22.50    38.56   150.44    27.50    22.89
+perdida_db            71.68  109.52   132.60   146.27   177.06   126.50    24.98
+  → 07_conjuntos/tablas/estadisticas_descriptores_llano_grande.csv
+                        min    25%      50%      75%      max     mean      std
+dist_m               100.00 499.95 1,999.92 3,999.94 6,999.98 2,423.04 1,982.75
+desnivel_m          -962.68 -99.13     2.85   112.46   999.23     8.19   236.70
+h_ant_gw_m             4.00   6.00    18.00    24.00    30.00    15.68     9.33
+los                    0.00   0.00     0.00     0.00     1.00     0.15     0.36
+despeje_fresnel_min  -24.99  -8.93    -4.99    -1.40     5.91    -5.38     4.86
+h_obst_dom_m         -75.04   6.71    38.29   103.50   521.67    65.76    75.06
+pos_obst_dom           0.00   0.35     0.68     0.90     1.00     0.61     0.31
+n_obstrucciones        0.00   1.00     2.00     3.00    16.00     2.06     1.75
+frac_obstruida         0.00   0.11     0.41     0.71     1.00     0.42     0.32
+rugosidad_m            0.00  13.54    33.55    54.43   156.07    36.57    26.06
+perdida_db            71.68 116.57   139.23   152.42   177.05   131.95    25.56
+  → 07_conjuntos/tablas/estadisticas_descriptores_los_santos.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+3. Discusión de resultados: la variable objetivo
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  → 08_resultados/figuras/fig09_variable_objetivo.png
+Pares con línea de vista: 19.8 %   Asimetría de la etiqueta: -0.60
+Pares con despeje de Fresnel mayor de 0,6: 13.6 %
+Percentiles de la pérdida (dB): {5: 78.5, 25: 109.5, 50: 132.6, 75: 146.3, 95: 158.6}   Pares por encima de 150 dB: 18.1 %
+Mediana con y sin línea de vista (dB): 84.4 138.4
+               Pares  Con línea de vista (%)  Pérdida mediana (dB)  Difracción mediana (dB)
+100–250 m      78292                   59.17                 79.83                     2.36
+250–500 m      78292                   37.10                107.94                    24.61
+500–1,000 m    78292                   21.98                122.94                    33.68
+1,000–2,000 m  78292                   11.30                134.13                    38.95
+2,000–3,000 m  78292                    7.34                141.00                    41.41
+3,000–4,000 m  78292                    5.92                145.57                    43.12
+4,000–5,000 m  75054                    4.76                148.94                    44.52
+5,000–7,000 m  50438                    4.78                151.71                    45.65
+  → 08_resultados/tablas/perdida_por_tramo_distancia.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+3. Discusión de resultados: comparación entre zonas
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  → 08_resultados/figuras/fig10_comparacion_zonas.png
+Llano Grande: 595,244 pares, 19.8 % con línea de vista, pérdida mediana 132.6 dB, asimetría -0.60
+Los Santos norte: 200,000 pares, 15.4 % con línea de vista, pérdida mediana 139.2 dB, asimetría -0.79
+                       Llano Grande, mediana  Los Santos norte, mediana  KS entre zonas
+dist_m                              1,820.99                   1,999.92            0.08
+desnivel_m                              1.89                       2.85            0.03
+h_ant_gw_m                             18.00                      18.00            0.00
+los                                     0.00                       0.00            0.04
+despeje_fresnel_min                    -2.78                      -4.99            0.19
+h_obst_dom_m                           20.56                      38.29            0.16
+pos_obst_dom                            0.72                       0.68            0.04
+n_obstrucciones                         1.00                       2.00            0.04
+frac_obstruida                          0.34                       0.41            0.05
+rugosidad_m                            22.50                      33.55            0.19
+perdida_difraccion_db                  37.51                      43.16            0.16
+perdida_db                            132.60                     139.23            0.13
+  → 08_resultados/tablas/comparacion_zonas.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+3. Discusión de resultados: línea base log-distancia
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Línea base en validación cruzada por cuadrantes: RMSE 15.8 ± 1.1 dB
+                                                   Pares evaluados  Con línea de vista (%)  Exponente n  RMSE (dB)  RMSE con línea de vista (dB)  RMSE sin línea de vista (dB)
+Llano Grande, validación en el pliegue 0 (NO)           148,030.00                   14.76         3.98      15.10                         20.12                         14.05
+Llano Grande, validación en el pliegue 1 (NE)           153,797.00                   15.13         3.89      16.08                         20.06                         15.27
+Llano Grande, validación en el pliegue 2 (SO)           140,052.00                   26.68         4.15      17.38                         27.93                         11.32
+Llano Grande, validación en el pliegue 3 (SE)           153,365.00                   23.03         4.02      14.45                         23.38                         10.37
+Los Santos norte, ajustando con todo Llano Grande       200,000.00                   15.40         4.01      14.51                         22.71                         12.45
+  → 08_resultados/tablas/linea_base_logdistancia.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+3. Discusión de resultados: suficiencia de datos (curva de aprendizaje)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Ocho ajustes (4 pliegues × 2 variantes) sobre ~447,214 pares cada uno: 26 s
+  → 08_resultados/figuras/fig11_curva_aprendizaje.png
+                              Serie  Gateways   Pares  RMSE validación (dB)
+0   Menos gateways, todos sus pares        10    1982                  3.23
+1   Todos los gateways, menos pares      1324    1982                  3.08
+2   Menos gateways, todos sus pares        30    5962                  3.00
+3   Todos los gateways, menos pares      2095    5962                  2.91
+4   Menos gateways, todos sus pares       100   19862                  2.79
+5   Todos los gateways, menos pares      2254   19862                  2.78
+6   Menos gateways, todos sus pares       300   59452                  2.72
+7   Todos los gateways, menos pares      2254   59452                  2.72
+8   Menos gateways, todos sus pares      1000  198477                  2.69
+9   Todos los gateways, menos pares      2254  198477                  2.68
+10  Menos gateways, todos sus pares      2254  447214                  2.68
+11  Todos los gateways, menos pares      2254  447214                  2.67
+  → 08_resultados/tablas/curva_aprendizaje.csv
+                                   RMSE entrenamiento (dB)  RMSE validación (dB)  ± entre pliegues (dB)  Peor pliegue (dB)
+Todos los descriptores                                2.19                  2.41                   0.17               2.68
+Solo distancia, desnivel y altura                    14.34                 15.47                   1.31              17.40
+  → 08_resultados/tablas/validacion_cruzada_hgb.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+3. Discusión de resultados: asociación de cada descriptor con la etiqueta
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  → 08_resultados/figuras/fig12_correlacion_descriptores.png
+                     Llano Grande  Los Santos norte
+despeje_fresnel_min         -0.87             -0.87
+los                         -0.68             -0.62
+pos_obst_dom                -0.30             -0.27
+h_ant_gw_m                  -0.10             -0.08
+desnivel_m                   0.01              0.02
+frac_obstruida               0.75              0.69
+n_obstrucciones              0.76              0.72
+rugosidad_m                  0.78              0.83
+dist_m                       0.79              0.86
+h_obst_dom_m                 0.91              0.91
+  → 08_resultados/tablas/correlacion_spearman.csv
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Parámetros e inventario
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  → 00_entorno/parametros.json
+  → README.md
+
+Listo en 6.2 min: 65 archivos en /home/mikelbonsu/Documents/Investigación/LoRa_ML-Model/Proyecto/RecopilacionDeDatos/RecopilaciónDeDatos

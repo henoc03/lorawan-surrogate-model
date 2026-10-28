@@ -1,0 +1,458 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[svgnames]{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% Marca para lo que falta completar antes de entregar los resultados.
+% Para ocultar todas las marcas en la version final: \renewcommand{\pendiente}[1]{}
+\newcommand{\pendiente}[1]{\textcolor{Red}{[Pendiente: #1]}}
+
+% Celdas de la tabla de trabajos previos
+\newcommand{\si}{{\color{MidnightBlue}\textbf{Sí}}}
+\newcommand{\no}{{\color{Maroon}\textbf{No}}}
+
+\AtBeginDocument{\renewcommand{\IEEEkeywordsname}{Palabras clave}}
+
+\begin{document}
+
+\title{Ubicación de un gateway LoRaWAN en terreno montañoso mediante un modelo sustituto y optimización metaheurística: caso de Llano Grande de Cartago}
+
+\author{
+\IEEEauthorblockN{Andrik Acuña}
+\IEEEauthorblockA{\textit{ECCI, Universidad de Costa Rica}\\
+San José, Costa Rica\\
+andrik.acuna@ucr.ac.cr}
+\and
+\IEEEauthorblockN{Henoc Rojas}
+\IEEEauthorblockA{\textit{ECCI, Universidad de Costa Rica}\\
+San José, Costa Rica\\
+\pendiente{correo}}
+\and
+\IEEEauthorblockN{Luis Fonseca}
+\IEEEauthorblockA{\textit{ECCI, Universidad de Costa Rica}\\
+San José, Costa Rica\\
+\pendiente{correo}}
+}
+
+\maketitle
+
+\begin{abstract}
+Las redes LoRaWAN permiten conectar sensores agrícolas a varios kilómetros de distancia, pero en terreno montañoso el relieve obstruye los enlaces y la ubicación del gateway determina qué dispositivos quedan con cobertura. Evaluar pocas ubicaciones elegidas a mano puede dejar fuera mejores alternativas, y evaluar todo el terreno con un modelo físico de propagación es costoso. Esta investigación propone un procedimiento que combina un modelo físico de propagación sobre terreno (Longley-Rice), un modelo sustituto de aprendizaje automático que lo aproxima y un algoritmo de optimización metaheurística que lo usa para buscar la ubicación del gateway con mayor cobertura estimada en Llano Grande de Cartago, Costa Rica. El modelo digital de elevación se construyó a partir de las curvas de nivel 1:5000 del Instituto Geográfico Nacional; la interpolación Clough--Tocher redujo el error en curvas retenidas de 4,88~m a 3,84~m frente a una triangulación lineal. Se etiquetaron 100\,000 enlaces con Longley-Rice desde 1~km y con el método de Bullington por debajo; Longley-Rice tardó 0,74~ms por enlace, unas 6 veces más que Bullington, y en el 93~\% de los enlaces operó fuera de la combinación de parámetros recomendada para el modelo, por la cercanía del horizonte en este relieve. \pendiente{error del modelo sustituto y resultados de la optimización frente a la selección manual}. Los resultados corresponden al desempeño estimado por simulación y no constituyen una validación experimental de la red.
+\end{abstract}
+
+\begin{IEEEkeywords}
+LoRaWAN, ubicación de gateways, modelo sustituto, Longley-Rice, terreno montañoso, optimización metaheurística
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introducción}
+\label{sec:introduccion}
+% =====================================================================
+
+Las tecnologías de comunicación de largo alcance y bajo consumo LoRa y LoRaWAN se han consolidado como alternativas para conectar sensores distribuidos en aplicaciones de agricultura inteligente, como el monitoreo de cultivos, suelos, sistemas de riego y ganado~\cite{pagano2023survey}. En una red LoRaWAN, los dispositivos finales transmiten hacia una o varias puertas de enlace, denominadas \textit{gateways}, cuya ubicación constituye una variable de planificación de la cobertura~\cite{pagano2023survey, correia2023gateway}.
+
+El relieve condiciona el desempeño de estos enlaces. Rivera Guzmán et al.\ seleccionaron ubicaciones con y sin línea de vista en una zona agrícola andina, asociadas entre otros factores a las pendientes del terreno~\cite{riveraguzman2022lora}. Torres-Sanz et al.\ reportaron una reducción del 58,63~\% en los paquetes recibidos al pasar de un escenario plano a uno montañoso, y una tercera parte de los nodos no logró comunicarse con el gateway terrestre~\cite{torressanz2023terrain}.
+
+En terrenos irregulares, la ubicación del gateway suele definirse evaluando pocas candidatas seleccionadas manualmente, o mediante herramientas que estiman la propagación a partir de modelos digitales de elevación~\cite{correia2023gateway, torressanz2026fressim}. Evaluar pocas candidatas puede dejar fuera ubicaciones con mejor desempeño, mientras que evaluar todo el terreno con un modelo físico implica un costo computacional que crece con el área y con la resolución del modelo de elevación.
+
+Llano Grande de Cartago, Costa Rica, donde se ubica el Living Lab considerado en este estudio, presenta un relieve montañoso en las laderas del macizo del volcán Irazú. Esto la convierte en un caso donde la elección de la ubicación del gateway no es trivial. Esta investigación aborda la siguiente pregunta:
+
+\begin{quote}
+\textit{¿Puede un algoritmo de optimización guiado por un modelo sustituto encontrar una ubicación de gateway LoRaWAN en Llano Grande de Cartago con igual o mayor cobertura que una selección manual, y con menor costo de cómputo que evaluar todo el terreno con el modelo físico?}
+\end{quote}
+
+Para responderla se construye un modelo digital de elevación (MDE) de la zona, se genera un conjunto de datos sintético de pérdidas de trayecto con el modelo Longley-Rice, se entrena un modelo sustituto que lo aproxima y se usa ese modelo dentro de un algoritmo genético y de un algoritmo de enjambre de partículas. La solución se compara con una selección manual de candidatas y con una evaluación exhaustiva del terreno.
+
+Los objetivos específicos son: (1)~construir un MDE de Llano Grande a partir de las curvas de nivel a escala 1:5000 del Instituto Geográfico Nacional y derivar perfiles topográficos entre ubicaciones de gateway y de dispositivos finales; (2)~generar un conjunto de datos sintético de métricas de enlace mediante un modelo físico de propagación; (3)~entrenar y evaluar un modelo sustituto en términos de error de predicción y de tiempo de cómputo; y (4)~aplicar un algoritmo de optimización metaheurística guiado por el modelo sustituto para determinar la ubicación del gateway que maximice la cobertura estimada, y compararla con una selección manual de candidatas.
+
+% =====================================================================
+\section{Marco teórico}
+\label{sec:marco}
+% =====================================================================
+
+\subsection{LoRa y LoRaWAN}
+
+LoRa es una técnica de modulación de radio de largo alcance y bajo consumo, mientras que LoRaWAN es el protocolo de red que define cómo los dispositivos finales se comunican con los gateways, y estos con un servidor de red~\cite{pagano2023survey}. En Costa Rica, el plan de frecuencias de LoRaWAN corresponde a la banda de 902 a 928~MHz~\cite{ttn_freq}. Un parámetro central de LoRa es el factor de dispersión (\textit{spreading factor}, SF), que toma valores de SF7 a SF12. Un SF mayor aumenta la sensibilidad del receptor y, por lo tanto, el alcance, a cambio de una menor tasa de datos y un mayor tiempo en el aire~\cite{ttn_sf}.
+
+\subsection{Modelo digital de elevación y perfil topográfico}
+
+Un MDE es una representación en malla regular de la altitud del terreno. Cuando se obtiene a partir de curvas de nivel, la elevación entre curvas se estima por interpolación, y la elección del interpolador influye en artefactos como el escalonamiento entre curvas y las zonas planas espurias~\cite{carrara1997dtm}. El perfil topográfico entre dos puntos es la secuencia de elevaciones del MDE a lo largo de la recta que los une, y es la base para determinar si el relieve obstruye el enlace.
+
+\subsection{Pérdida de trayecto y presupuesto de enlace}
+
+La pérdida de trayecto $L_p$ representa la atenuación de la señal entre transmisor y receptor. En espacio libre se expresa como~\cite{itur_p525}:
+\begin{equation}
+    L_{\text{FS}}\,[\text{dB}] = 20\log_{10}(d_{\text{km}}) + 20\log_{10}(f_{\text{MHz}}) + 32{,}44
+\end{equation}
+En terrenos irregulares la pérdida es mayor por la difracción en el relieve. La potencia recibida estimada, que corresponde al RSSI predicho, se obtiene con la ecuación de enlace~\cite{rappaport2002wireless}:
+\begin{equation}
+    P_{rx} = P_{tx} + G_{tx} + G_{rx} - L_c - L_p
+\end{equation}
+donde $P_{tx}$ es la potencia de transmisión, $G_{tx}$ y $G_{rx}$ las ganancias de las antenas y $L_c$ las pérdidas en cables y conectores. Un enlace es viable cuando $P_{rx}$ supera la sensibilidad del receptor $S_{\text{SF}}$ (Tabla~\ref{tab:sensibilidad}). La diferencia entre ambas es el margen de enlace~\cite{rappaport2002wireless}:
+\begin{equation}
+    M = P_{rx} - S_{\text{SF}}
+\end{equation}
+
+\begin{table}[t]
+    \centering
+    \caption{Sensibilidad del receptor LoRa SX1276 para un ancho de banda de 125~kHz~\cite{semtech_sx1276}}
+    \label{tab:sensibilidad}
+    \begin{tabular}{cc}
+        \toprule
+        \textbf{Factor de dispersión} & \textbf{Sensibilidad (dBm)} \\
+        \midrule
+        SF7  & $-123$ \\
+        SF8  & $-126$ \\
+        SF9  & $-129$ \\
+        SF10 & $-132$ \\
+        SF11 & $-133$ \\
+        SF12 & $-136$ \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.4em}
+    \parbox{0.95\linewidth}{\footnotesize Valores del fabricante para la banda de 862 a 1020~MHz. Otras fuentes reportan $-134{,}5$ y $-137$~dBm para SF11 y SF12~\cite{ttn_sf}; se usan los del fabricante por ser la fuente primaria.}
+\end{table}
+
+\subsection{Primera zona de Fresnel}
+
+La primera zona de Fresnel es una región elipsoidal alrededor de la línea de vista en la que se concentra la mayor parte de la energía de la señal. Su radio en un punto del trayecto es~\cite{rappaport2002wireless}:
+\begin{equation}
+    r_1\,[\text{m}] = 17{,}32\sqrt{\frac{d_1\, d_2}{f_{\text{GHz}}\, D}}
+\end{equation}
+donde $d_1$ y $d_2$ son las distancias en kilómetros desde el punto a cada extremo y $D = d_1 + d_2$. Como criterio práctico, un enlace se considera despejado cuando el terreno queda por debajo de la línea de vista al menos $0{,}6\,r_1$ en todo el trayecto. FresSim emplea este criterio para evaluar la viabilidad de enlaces LoRa~\cite{torressanz2026fressim}.
+
+\subsection{Modelos de propagación sobre terreno}
+
+El modelo de terreno irregular (ITM), conocido como modelo Longley-Rice, estima la pérdida de trayecto a partir del perfil del terreno, considerando la difracción, la dispersión troposférica, la curvatura terrestre efectiva y las constantes eléctricas del suelo, para frecuencias entre 20~MHz y 20~GHz y distancias entre 1 y 2000~km~\cite{hufford1982itm}. Lo implementan herramientas como SPLAT!~\cite{magliacane_splat} y la biblioteca de código abierto \texttt{itmlogic}~\cite{oughton2020itmlogic}.
+
+Un modelo más simple es el método de Bullington de la Recomendación UIT-R P.526, que sustituye todo el perfil por un único filo de cuchillo equivalente y calcula su pérdida con la función~\cite{itur_p526, bullington1947}:
+\begin{equation}
+    J(\nu) = 6{,}9 + 20\log_{10}\!\left(\sqrt{(\nu-0{,}1)^2+1}+\nu-0{,}1\right)
+\end{equation}
+para $\nu > -0{,}78$, donde $\nu$ es el parámetro de difracción del obstáculo. En este documento, \textit{modelo físico} se refiere a estos modelos, basados en ecuaciones de propagación y en la geometría del terreno, en contraste con los modelos de aprendizaje automático, que aprenden a partir de datos.
+
+\subsection{Modelo sustituto}
+
+Un modelo sustituto (\textit{surrogate model}) es un modelo de menor costo computacional que se entrena para aproximar las salidas de un modelo más costoso, de modo que pueda evaluarse miles de veces dentro de una optimización~\cite{santana2022indoor}. En este estudio, el sustituto aprende a predecir la pérdida de trayecto calculada por el modelo físico a partir de descriptores del perfil topográfico.
+
+\subsection{Optimización metaheurística}
+
+Las metaheurísticas exploran un espacio de soluciones sin requerir que la función objetivo sea diferenciable. Los algoritmos genéticos evolucionan una población de soluciones mediante selección, cruce y mutación; en la optimización por enjambre de partículas (PSO), un conjunto de soluciones se desplaza guiado por la mejor solución individual y la mejor del grupo. Son adecuadas para ubicar gateways sobre terreno irregular, donde la cobertura varía de forma no lineal con la posición.
+
+% =====================================================================
+\section{Trabajos previos}
+\label{sec:previos}
+% =====================================================================
+
+Los trabajos revisados abordan tres temas: el efecto del terreno en los enlaces LoRa, la predicción de la pérdida de trayecto con aprendizaje automático y la ubicación de gateways como problema de optimización. La Tabla~\ref{tab:previos} resume qué cubre cada uno.
+
+\begin{table*}[t]
+    \centering
+    \caption{Resumen de los trabajos previos y contraste con el presente estudio}
+    \label{tab:previos}
+    \renewcommand{\tabularxcolumn}[1]{m{#1}}
+    \begin{tabularx}{\textwidth}{m{5.2cm}cXXX}
+        \toprule
+        \textbf{Trabajo} & \textbf{Año} & \centering\textbf{Efecto del terreno} & \centering\textbf{Aprendizaje automático para predecir la señal} & \centering\arraybackslash\textbf{Optimización de la ubicación} \\
+        \midrule
+        Rivera Guzmán et al.~\cite{riveraguzman2022lora} & 2022 & \centering\si & \centering\no & \centering\arraybackslash\no \\
+        Torres-Sanz et al.~\cite{torressanz2023terrain} & 2023 & \centering\si & \centering\no & \centering\arraybackslash\no \\
+        Torres-Sanz et al., FresSim~\cite{torressanz2026fressim} & 2026 & \centering\si & \centering\no & \centering\arraybackslash\no \\
+        Correia et al.~\cite{correia2023gateway} & 2023 & \centering\si & \centering\no & \centering\arraybackslash\si \\
+        Ojo et al.~\cite{ojo2024deep} & 2024 & \centering\si & \centering\si & \centering\arraybackslash\no \\
+        Bitterling et al.~\cite{bitterling2026sample} & 2026 & \centering\si\textsuperscript{a} & \centering\si & \centering\arraybackslash\no \\
+        Abubakar et al.~\cite{abubakar2022constrained} & 2022 & \centering\no\textsuperscript{b} & \centering\si & \centering\arraybackslash\si \\
+        Santana et al.~\cite{santana2022indoor} & 2022 & \centering\no\textsuperscript{c} & \centering\si & \centering\arraybackslash\si \\
+        \midrule
+        \textit{El presente estudio} & 2026 & \centering\si & \centering\si & \centering\arraybackslash\si \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.4em}
+    \parbox{\textwidth}{\footnotesize \textsuperscript{a}~Entorno urbano, con variables derivadas de LiDAR. \textsuperscript{b}~No reporta un modelado explícito del relieve. \textsuperscript{c}~Entorno interior; los obstáculos son paredes.}
+\end{table*}
+
+\subsection{LoRa en agricultura y efecto del terreno}
+
+Pagano et al.\ revisan el uso de LoRa en agricultura inteligente, con aplicaciones como sistemas de riego y monitoreo de cultivos, árboles y ganado~\cite{pagano2023survey}. Rivera Guzmán et al.\ evaluaron una red LoRa en una región agrícola andina de Ecuador, entre 2910 y 3040~m de altitud, considerando obstrucciones por casas, árboles, cultivos y pendientes~\cite{riveraguzman2022lora}. Torres-Sanz et al.\ compararon el rendimiento real de LoRaWAN en un escenario plano y otro montañoso, y midieron una reducción del 58,63~\% en los paquetes recibidos en el montañoso~\cite{torressanz2023terrain}.
+
+\subsection{Herramientas de simulación basadas en el terreno}
+
+Correia et al.\ utilizaron Radio Mobile para extraer perfiles de los trayectos a partir de datos digitales de elevación~\cite{correia2023gateway}. Torres-Sanz et al.\ presentan FresSim, una herramienta de código abierto que combina modelos digitales de elevación con el análisis de la primera zona de Fresnel; fue validada con despliegues LoRaWAN reales y predijo correctamente la viabilidad de los enlaces en los escenarios evaluados~\cite{torressanz2026fressim}. Estos trabajos muestran que el análisis del perfil del terreno es un criterio válido para estimar la calidad de un enlace sin mediciones de campo.
+
+\subsection{Predicción de la pérdida de trayecto con aprendizaje automático}
+
+Ojo et al.\ combinaron redes Bi-LSTM con información de cobertura del suelo para estimar la pérdida de trayecto de enlaces LoRa en pastizales de los Alpes italianos, con un error menor a 5~dB, aproximadamente la mitad del de los modelos de referencia~\cite{ojo2024deep}. Bitterling et al.\ mostraron que modelos de Random Forest con variables de terreno superan consistentemente a los modelos empíricos, aunque la generalización a ubicaciones de gateway no vistas representa un reto~\cite{bitterling2026sample}. Alkhayyal y Mostafa compararon cinco algoritmos de \textit{boosting} con modelos clásicos como Log-Distance y Okumura-Hata~\cite{alkhayyal2025boosting}.
+
+\subsection{Ubicación de gateways como problema de optimización}
+
+Correia et al.\ abordaron la ubicación de gateways LoRaWAN mediante algoritmos de agrupamiento~\cite{correia2023gateway}, y Abubakar et al.\ formularon la reubicación de gateways LoRa como un problema de aprendizaje automático con restricciones, con una reducción media del 51~\% en la distancia a los dispositivos~\cite{abubakar2022constrained}. Santana et al.\ combinaron un Random Forest, entrenado para aproximar un modelo de propagación costoso, con un algoritmo genético para ubicar puntos de acceso; el sustituto tuvo un error absoluto medio inferior a 3~dB y el procedimiento fue 15 veces más rápido que la herramienta de referencia~\cite{santana2022indoor}.
+
+En la literatura revisada, estos tres temas se han estudiado principalmente por separado. No se identificaron trabajos que los integren para un terreno agrícola montañoso de Costa Rica con la cartografía oficial del país.
+
+% =====================================================================
+\section{Metodología}
+\label{sec:metodologia}
+% =====================================================================
+
+La investigación es un caso de estudio cuantitativo basado en simulación, sin recolección de datos de campo. Todas las etapas se ejecutan de forma computacional a partir de información topográfica, sin equipos de radio ni una red LoRaWAN real. Toda la aleatoriedad del flujo parte de una única semilla, de modo que los conjuntos de datos se pueden reproducir exactamente~\cite{rojas2026recopilacion}.
+
+\subsection{Área de estudio}
+
+El área de análisis es un recuadro de 10 por 10~km centrado en Llano Grande de Cartago (aproximadamente 9,934°~N y 83,919°~O), en el sistema de coordenadas CRTM05 (EPSG:8908), que es en el que el Instituto Geográfico Nacional distribuye la cartografía. La optimización se restringe a una zona de búsqueda $\Omega$ de $4{,}5 \times 4{,}5$~km centrada en el Living Lab (Fig.~\ref{fig:zona}). Mientras se confirma su ubicación, $\Omega$ se centra de forma provisional en el centro del área de estudio \pendiente{coordenadas del Living Lab}. La diagonal de $\Omega$, 6,4~km, no supera la distancia máxima del conjunto de entrenamiento (7~km), de modo que ningún par gateway--dispositivo obliga al sustituto a extrapolar en distancia. Cada una de las 202\,500 celdas de 10~m de $\Omega$ es una ubicación posible del gateway.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{area_estudio.png}
+    \caption{Verificación del área de estudio. a)~Recuadro de $10 \times 10$~km (rojo) sobre OpenStreetMap, con las localidades de Llano Grande y Tierra Blanca geocodificadas; el cráter del volcán Irazú queda a 9,4~km del centro, al noreste~\cite{osm}. b)~Curvas índice del IGN (cada 50~m) sobre imagen satelital~\cite{ign_curvas5000, esri_imagery}; las cotas aumentan hacia el Irazú.}
+    \label{fig:area}
+\end{figure*}
+
+\subsection{Fase 1: datos topográficos y MDE}
+
+Se descargaron las curvas de nivel con equidistancia de 10~m a escala 1:5000 (capa \texttt{IGN\_5:curvas\_5000}) desde el servicio WFS del Sistema Nacional de Información Territorial, solicitando solo el recuadro del área de estudio con un margen de 500~m~\cite{ign_curvas5000, snit2021manual}. Antes de interpolar se verificaron de forma automática el sistema de referencia, la validez de las geometrías, la constancia de la equidistancia y la coherencia entre curvas índice y cotas; se eliminaron los tramos de menos de 1~m, que son residuos de la edición cartográfica. Para confirmar que el recuadro corresponde al área de interés, se superpusieron las curvas sobre imagen satelital y el recuadro sobre el mapa de OpenStreetMap (Fig.~\ref{fig:area})~\cite{osm, esri_imagery}, y se comprobó de forma automática que las localidades de Llano Grande y Tierra Blanca, geocodificadas con OpenStreetMap, caen dentro del recuadro y que la ladera regional del MDE asciende hacia el cráter del volcán Irazú.
+
+El MDE del estudio se construye con el interpolador cúbico Clough--Tocher, acotado a $\pm 10$~m de la triangulación lineal, en lugar de la interpolación lineal sobre una triangulación de Delaunay que planteaba la propuesta preliminar. La decisión se respalda en una comparación de cuatro candidatos sobre los mismos puntos de apoyo (vértices de las curvas densificados a un máximo de 10~m): la triangulación lineal (TIN), el interpolador cúbico Clough--Tocher acotado a $\pm 10$~m del TIN, y ambos con un filtro gaussiano de una celda. El criterio principal fue el error en curvas retenidas: se aparta al azar el 10~\% de los tramos, se interpola sin ellos y se mide el error en sus vértices, tres veces~\cite{carrara1997dtm}. El resultado es un MDE en GeoTIFF de $1000 \times 1000$ celdas de 10~m.
+
+\subsection{Fase 2: escenarios de simulación}
+
+Para el conjunto de entrenamiento se sortean emplazamientos de gateway por muestreo estratificado en 27 estratos (terciles de elevación, pendiente e índice de posición topográfica), de modo que el sustituto vea posiciones de todo tipo y no solo cumbres. Para cada emplazamiento se sortean dispositivos repartidos por igual en ocho tramos de distancia entre 100~m y 7~km, para representar también los enlaces cortos~\cite{rojas2026recopilacion}. La altura del gateway se sortea entre $\{4, 6, 12, 18, 24, 30\}$~m, con 4~m como valor base, y la del dispositivo se fija en 1~m. Los parámetros de transmisión se mantienen fijos en todos los escenarios (Tabla~\ref{tab:parametros}).
+
+Para la optimización, los dispositivos finales son una malla regular de $18 \times 18 = 324$ puntos, uno cada 250~m dentro de $\Omega$ (Fig.~\ref{fig:zona}), con la antena a 1~m sobre el terreno. Se eligió una malla regular porque reparte los dispositivos de forma uniforme y no depende de una capa de uso del suelo; restringirlos a las áreas de cultivos y pastos del IGN queda como trabajo futuro.
+
+\begin{table*}[t]
+    \centering
+    \caption{Parámetros de transmisión y del modelo físico}
+    \label{tab:parametros}
+    \begin{tabular}{p{6.4cm}p{4.2cm}p{5.4cm}}
+        \toprule
+        \textbf{Parámetro} & \textbf{Valor} & \textbf{Fuente} \\
+        \midrule
+        Frecuencia central & 915~MHz & \cite{riveraguzman2022lora, ttn_freq} \\
+        Límite legal de potencia (banda US902-928) & 30~dBm (EIRP) & \cite{ttn_us915} \\
+        Potencia de transmisión del dispositivo final & 14~dBm & \cite{riveraguzman2022lora, ojo2024deep, torressanz2026fressim, semtech_sx1276} \\
+        Ancho de banda & 125~kHz & \cite{riveraguzman2022lora, ojo2024deep} \\
+        Factor de dispersión & SF7 a SF12 & \cite{ojo2024deep, ttn_sf} \\
+        Ganancia de antena (dispositivo final y gateway) & 2~dBi & \cite{riveraguzman2022lora, ojo2024deep, torressanz2026fressim} \\
+        Pérdidas en cables y conectores & 0~dB\textsuperscript{a} & \cite{ojo2024deep, hubble_linkbudget} \\
+        Altura de antena del gateway & 4~m\textsuperscript{b} & \cite{riveraguzman2022lora} \\
+        Altura de antena del dispositivo final & 1~m & \cite{riveraguzman2022lora} \\
+        Despeje mínimo de la primera zona de Fresnel & $0{,}6\,r_1$ & \cite{torressanz2026fressim} \\
+        Margen de seguridad ($M_{\text{seg}}$) & 0, 5 y 10~dB\textsuperscript{c} & Supuesto de este estudio \\
+        \midrule
+        Modelo físico & ITM (Longley-Rice), punto a punto & \cite{hufford1982itm, oughton2020itmlogic} \\
+        Modelo para enlaces menores de 1~km & Bullington, UIT-R P.526\textsuperscript{d} & \cite{itur_p526} \\
+        Constantes del suelo & $\varepsilon_r = 15$, $\sigma = 0{,}005$~S/m & Suelo promedio~\cite{hufford1982itm} \\
+        Refractividad a nivel del mar ($N_0$) & 365 unidades N\textsuperscript{e} & \cite{itur_p453} \\
+        Clima radioeléctrico y polarización & Ecuatorial; vertical & Supuesto de este estudio \\
+        Variabilidad de la predicción & Mediana (50~\% de tiempo, ubicaciones y situaciones) & Supuesto de este estudio \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.4em}
+    \parbox{\textwidth}{\footnotesize
+    \textsuperscript{a}~Se consideran despreciables, como en~\cite{ojo2024deep}; como referencia, un cable RG-58 introduce unos 0,2~dB/m y cada conector entre 0,1 y 0,5~dB~\cite{hubble_linkbudget}.
+    \textsuperscript{b}~Valor base; en el conjunto de entrenamiento se evalúan también 6, 12, 18, 24 y 30~m.
+    \textsuperscript{c}~No se identificó un valor estándar en la literatura revisada; se trata como parámetro de sensibilidad.
+    \textsuperscript{d}~El ITM es válido a partir de 1~km~\cite{hufford1982itm}.
+    \textsuperscript{e}~Promedio de los mapas de febrero (360) y agosto (370) de la Recomendación sobre Costa Rica.}
+\end{table*}
+
+\subsection{Fase 3: modelo físico y conjunto de datos sintético}
+
+Para cada par gateway--dispositivo se extrae del MDE el perfil topográfico con interpolación bilineal y una muestra cada 10~m como máximo. La pérdida de trayecto se calcula con el ITM en modo punto a punto mediante la biblioteca \texttt{itmlogic}~\cite{oughton2020itmlogic}, que implementa el mismo algoritmo que SPLAT!~\cite{magliacane_splat}, con los parámetros de la Tabla~\ref{tab:parametros} \pendiente{verificar una muestra de enlaces con SPLAT!}. Como el ITM es válido a partir de 1~km, los enlaces más cortos se etiquetan con el método de Bullington de la UIT-R P.526~\cite{itur_p526}. De cada enlace se conserva el código de aviso del ITM, que indica si los parámetros del trayecto quedan fuera del rango recomendado del modelo~\cite{hufford1982itm}. A partir de la pérdida se calculan la potencia recibida y el margen de enlace para cada factor de dispersión.
+
+La refractividad se toma de la Recomendación UIT-R P.453-14, que indica obtener la refractividad en superficie, a falta de datos locales, de sus mapas de refractividad a nivel del mar $N_0$ y de la relación $N_s = N_0 \exp(-h_s/h_0)$, donde $h_s$ es la altitud~\cite{itur_p453}. Sobre Costa Rica, los mapas de febrero y agosto dan unas 360 y 370 unidades N; se usa su promedio, $N_0 = 365$. Esos mapas se construyeron con $h_0 = 9{,}5$~km, prácticamente la misma escala con la que el ITM convierte $N_0$ en $N_s$, por lo que el valor se introduce directamente. Con él, $N_s$ queda entre 261 y 314 unidades N en el área de estudio, dentro del rango de validez del ITM, de 250 a 400.
+
+El conjunto de entrenamiento tiene 100\,000 pares de Llano Grande \pendiente{justificar el tamaño del conjunto con literatura}. Se sortean entre los del conjunto preliminar por muestreo estratificado proporcional según el estrato de terreno del gateway y el tramo de distancia, de modo que conserva la distribución de ambos.
+
+De cada perfil se extraen diez descriptores que sirven como entradas del sustituto: distancia, desnivel entre extremos, altura de la antena del gateway, indicador de línea de vista, despeje mínimo de Fresnel relativo a $r_1$, altura y posición del obstáculo dominante, número de obstrucciones, fracción obstruida del trayecto y rugosidad del perfil. Ninguno incluye coordenadas ni elevaciones absolutas, para que el modelo no dependa del lugar~\cite{rojas2026recopilacion}.
+
+\subsection{Fase 4: modelo sustituto}
+
+Se entrenan modelos de $k$ vecinos más cercanos, como línea base, Random Forest y Gradient Boosting, y se comparan además con el modelo empírico log-distancia, $L = a + 10\,n\log_{10} d$~\cite{rappaport2002wireless}. Para que las métricas midan generalización a terreno no visto, el área se divide en cuatro cuadrantes de $5 \times 5$~km y cada par tiene el gateway y el dispositivo en el mismo cuadrante, de modo que el trayecto completo queda dentro de él; se entrena con tres cuadrantes y se valida en el cuarto, cuatro veces~\cite{roberts2017cv}. Esto atiende el reto de generalizar a ubicaciones de gateway no vistas reportado en la literatura~\cite{bitterling2026sample}. Los modelos se evalúan con:
+\begin{equation}
+    \text{MAE} = \frac{1}{n}\sum_{i=1}^{n}\left|\hat{L}_i - L_i\right|, \quad
+    \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(\hat{L}_i - L_i\right)^2}
+\end{equation}
+donde $L_i$ es la pérdida del modelo físico y $\hat{L}_i$ la del sustituto, y con el tiempo por par del sustituto (cálculo de descriptores más inferencia) frente al del modelo físico.
+
+\subsection{Fase 5: optimización de la ubicación del gateway}
+
+Sea $g$ una ubicación del gateway en el espacio de búsqueda $\Omega$, $N$ el número de dispositivos y $M_i(g)$ el margen de enlace estimado para el dispositivo $i$ con un factor de dispersión dado. Para un margen de seguridad $M_{\text{seg}}$ se definen:
+\begin{align}
+    C(g) &= \frac{1}{N}\sum_{i=1}^{N} \mathbf{1}\left[M_i(g) \geq M_{\text{seg}}\right] \\
+    M_{\min}(g) &= \min_{i} M_i(g)
+\end{align}
+donde $C(g)$ es la cobertura estimada y $M_{\min}(g)$ el margen del dispositivo en peor condición. El objetivo es $g^{*} = \arg\max_{g \in \Omega} C(g)$, con $M_{\min}$ como criterio de desempate. Se maximiza la cobertura y no el RSSI promedio porque un promedio alto puede ocultar dispositivos sin servicio. Con los parámetros de la Tabla~\ref{tab:parametros}, un dispositivo queda cubierto si su pérdida no supera $L_{\max} = 18 - S_{\text{SF}} - M_{\text{seg}}$~dB.
+
+La optimización se repite para $M_{\text{seg}} \in \{0, 5, 10\}$~dB y para SF7 y SF12. La búsqueda se realiza con un algoritmo genético y con PSO usando el sustituto para evaluar cada candidata; como ambos son estocásticos, se reportan estadísticos sobre varias corridas. La mejor solución de cada escenario se vuelve a evaluar con el modelo físico.
+
+\subsection{Fase 6: comparación con la selección manual}
+
+Se define un conjunto de candidatas con criterios de selección manual (puntos de mayor elevación, puntos cercanos al centro del área e instalaciones del Living Lab), que se evalúan con el modelo físico. Como referencia del óptimo se evalúa con el modelo físico una malla de candidatas cada 100~m (2025 candidatas y 656\,100 pares con los 324 dispositivos). Las soluciones se comparan por cobertura estimada, margen mínimo, brecha respecto al óptimo de la malla, $\Delta = C(g^*_{\text{malla}}) - C(g^*)$, y tiempo de cómputo.
+
+\subsection{Variables del estudio y herramientas}
+
+Las variables independientes son la ubicación y la altura de la antena del gateway y el factor de dispersión. Las dependientes son la pérdida de trayecto, la potencia recibida, el margen de enlace, el despeje de Fresnel, $C(g)$ y $M_{\min}(g)$. Las de control son los parámetros de la Tabla~\ref{tab:parametros} y las ubicaciones de los dispositivos; $M_{\text{seg}}$ es la variable de sensibilidad. Del sustituto se miden RMSE, MAE y tiempo de inferencia.
+
+El procesamiento se realiza en Python con NumPy, SciPy, GeoPandas, rasterio, pyproj y scikit-learn; el ITM con \texttt{itmlogic} y SPLAT!; y la descarga de datos con el servicio WFS del SNIT~\cite{snit2021manual}.
+
+% =====================================================================
+\section{Resultados preliminares}
+\label{sec:resultados}
+% =====================================================================
+
+\subsection{Curvas de nivel y MDE}
+
+El servicio WFS devolvió 10\,765 tramos de curva para Llano Grande, con cotas entre 1440 y 3160~m; 1724 tramos medían menos de 1~m y sumaban apenas 11~m de curva, por lo que su eliminación no quita relieve~\cite{rojas2026recopilacion}. La Tabla~\ref{tab:mde} compara los interpoladores. Clough--Tocher obtuvo el menor error en curvas retenidas (3,84~m frente a 4,88~m del TIN, $-21$~\%) y redujo las celdas que quedan en la cota exacta de una curva de 14,5~\% a 2,5~\%, por lo que se eligió en lugar de la interpolación lineal planteada en la propuesta. La Fig.~\ref{fig:interpoladores} muestra el efecto: con el TIN, las celdas se acumulan en la cota de las curvas y aparecen terrazas planas entre ellas, que Clough--Tocher elimina casi por completo; quedan facetas menores en las zonas más llanas. El MDE resultante (Fig.~\ref{fig:mde}) tiene una pendiente mediana de 15,7° y un percentil 95 de 43,2°.
+
+La verificación de ubicación confirmó el área: el centroide de Llano Grande según OpenStreetMap queda a 1,3~km del centro del recuadro y el de Tierra Blanca a 3,5~km, ambos dentro de él. Un plano ajustado al MDE asciende con rumbo 42° y una pendiente media del 12~\%, a 14° del rumbo hacia el cráter del Irazú, como corresponde a su falda suroeste.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{mde_llano_grande.png}
+    \caption{MDE de Llano Grande construido con Clough--Tocher: $1000 \times 1000$ celdas de 10~m con relieve sombreado. Las distancias se miden desde la esquina suroeste del recuadro.}
+    \label{fig:mde}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{interpoladores.png}
+    \caption{Escalonamiento del MDE según el interpolador. a)~Posición de cada celda entre dos curvas consecutivas; en un terreno sin terrazas el reparto sería uniforme. b) y c)~Relieve sombreado de la ventana de $2 \times 2$~km con más celdas planas en el TIN.}
+    \label{fig:interpoladores}
+\end{figure}
+
+\begin{table}[t]
+    \centering
+    \caption{Comparación de interpoladores en Llano Grande~\cite{rojas2026recopilacion}}
+    \label{tab:mde}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Interpolador} & \textbf{RMSE (m)} & \textbf{En cota (\%)} & \textbf{Planas (\%)} \\
+        \midrule
+        TIN lineal & 4,88 & 14,51 & 5,14 \\
+        Clough--Tocher & \textbf{3,84} & 2,52 & 0,19 \\
+        TIN + gaussiano & 5,07 & 3,67 & 0,96 \\
+        Clough--Tocher + gaussiano & 3,94 & 1,39 & 0,04 \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.4em}
+    \parbox{0.95\linewidth}{\footnotesize RMSE medido en curvas retenidas (10~\% de los tramos, tres repeticiones). \textit{En cota}: celdas cuya cota coincide con la de una curva ($\pm 5$~cm). \textit{Planas}: celdas con pendiente menor de 0,01°.}
+\end{table}
+
+\subsection{Escenarios de simulación}
+
+Con las alturas de antena de la Tabla~\ref{tab:parametros}, el conjunto preliminar se regeneró con el mismo muestreo~\cite{rojas2026recopilacion}: 3000 emplazamientos de gateway y 595\,244 pares en Llano Grande, con distancias entre 100~m y 7~km. La zona de búsqueda (Fig.~\ref{fig:zona}) abarca 20,25~km\textsuperscript{2}. Los 324 dispositivos están entre 1763 y 2627~m de altitud, con una pendiente mediana de 15,1°, y se reparten por igual entre los cuatro cuadrantes de validación (81 en cada uno). En la malla de referencia de candidatas cada 100~m, la distancia gateway--dispositivo tiene una mediana de 2,3~km y un máximo de 6,1~km; solo el 0,15~\% de los pares queda por debajo de los 100~m mínimos del conjunto de entrenamiento, y corresponde a dispositivos prácticamente al pie del gateway.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{zona_busqueda.png}
+    \caption{Zona de búsqueda $\Omega$ de $4{,}5 \times 4{,}5$~km y malla de 324 dispositivos (uno cada 250~m) sobre imagen satelital del área de estudio~\cite{esri_imagery}. El centro de $\Omega$ es provisional (el centro del área) hasta confirmar la ubicación del Living Lab. Las líneas punteadas separan los cuadrantes de validación.}
+    \label{fig:zona}
+\end{figure}
+
+\subsection{Costo del modelo físico}
+
+En el equipo del proyecto, un procesador x86-64 con 12 núcleos lógicos, el método de Bullington etiquetó los 795\,244 pares del conjunto preliminar en 123~$\mu$s por par, calculados por lotes. El ITM tardó 0,74~ms por enlace, medido sobre 1000 enlaces de 1~km o más calculados en secuencia en un solo núcleo: unas 6 veces más. Una medición preliminar en otros equipos había estimado unas 16 veces~\cite{rojas2026recopilacion}. Los 60\,541 enlaces del conjunto que requieren el ITM se calcularon en 5,8~s repartidos en 12 procesos.
+
+Con un costo así de bajo, el método de Bullington no justifica un sustituto, porque calcular los descriptores cuesta casi lo mismo que simular. Con el ITM la diferencia existe, pero es moderada: el sustituto solo reducirá el costo de la optimización si calcular sus descriptores y predecir cuesta bastante menos de 0,74~ms por enlace, lo que se mide en la Fase~4. Además, \texttt{itmlogic} está escrita en Python sin compilar, por lo que una implementación compilada del ITM probablemente reduciría todavía más ese margen.
+
+\subsection{Conjunto de datos sintético}
+
+El conjunto etiquetado tiene 100\,000 pares de Llano Grande: 60\,541 de 1~km o más, calculados con el ITM, y 39\,459 más cortos, calculados con Bullington. Solo el 19,8~\% tiene línea de vista, de modo que en este terreno la obstrucción es el caso normal. La pérdida mediana es de 138,5~dB, con percentiles 5 y 95 de 78,5 y 179,4~dB. La Tabla~\ref{tab:etiquetas} y la Fig.~\ref{fig:etiquetas} muestran la pérdida por distancia. En los enlaces de 1~km o más, el ITM da en mediana 13,3~dB más que Bullington, y la etiqueta salta en esa misma cantidad al cruzar 1~km (de 126,9~dB entre 0,9 y 1~km a 140,2~dB entre 1 y 1,1~km): es un escalón que el sustituto tendrá que aprender a partir de la distancia. La sensibilidad a $N_0$ es baja: variarlo en $\pm 10$ unidades cambió la pérdida en menos de 0,15~dB en el 95~\% de 300 enlaces de prueba.
+
+En el 92,6~\% de los enlaces calculados con el ITM, el modelo emite el aviso 3: una combinación de parámetros fuera de rango, con resultados probablemente inválidos~\cite{hufford1982itm}. En prácticamente todos ellos la causa es que el horizonte de radio de alguna antena queda a menos del 10~\% de la distancia de horizonte sobre terreno liso; en la mitad, además, el ángulo de horizonte supera 0,2~rad. Es la situación esperable con antenas de 1 a 30~m sobre laderas con una pendiente mediana de 15,7°.
+
+\begin{table}[t]
+    \centering
+    \caption{Etiquetas por tramo de distancia (100\,000 pares de Llano Grande)}
+    \label{tab:etiquetas}
+    \footnotesize
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Distancia} & \textbf{Modelo} & \textbf{Línea de vista (\%)} & \textbf{Mediana (dB)} & \textbf{Aviso 3 (\%)} \\
+        \midrule
+        0,1--0,25~km & Bullington & 59,6 & 79,7 & -- \\
+        0,25--0,5~km & Bullington & 37,3 & 107,8 & -- \\
+        0,5--1~km & Bullington & 21,7 & 123,1 & -- \\
+        1--2~km & ITM & 11,0 & 147,3 & 88,9 \\
+        2--3~km & ITM & 7,6 & 154,6 & 92,3 \\
+        3--4~km & ITM & 6,1 & 159,4 & 93,6 \\
+        4--5~km & ITM & 4,5 & 162,8 & 94,8 \\
+        5--7~km & ITM & 4,7 & 165,8 & 94,3 \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.4em}
+    \parbox{0.95\linewidth}{\footnotesize Cada tramo de 0,1 a 5~km tiene 13\,153 pares, salvo el de 4 a 5~km (12\,610); el de 5 a 7~km tiene 8\,472. \textit{Aviso 3}: enlaces en los que el ITM indica una combinación de parámetros fuera de rango.}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{etiquetas_itm.png}
+    \caption{Etiquetas del conjunto de datos. a)~Pérdida de trayecto según la distancia: mediana y rango intercuartílico de la etiqueta, que usa el ITM desde 1~km, y del método de Bullington sobre los mismos pares. b)~ITM frente a Bullington en los 60\,541 pares de 1~km o más.}
+    \label{fig:etiquetas}
+\end{figure}
+
+\subsection{Modelo sustituto}
+
+Con las etiquetas preliminares de Bullington y las alturas de la Tabla~\ref{tab:parametros}, un Gradient Boosting sin ajustar, con la configuración de~\cite{rojas2026recopilacion}, obtuvo un RMSE de 2,41~$\pm$~0,17~dB en la validación por cuadrantes, frente a 15,8~$\pm$~1,1~dB del modelo log-distancia. La Tabla~\ref{tab:sustituto} recogerá la comparación con las etiquetas del ITM.
+
+\begin{table}[t]
+    \centering
+    \caption{Modelos sustitutos con etiquetas del ITM (validación por cuadrantes)}
+    \label{tab:sustituto}
+    \footnotesize
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Modelo} & \textbf{RMSE (dB)} & \textbf{MAE (dB)} & \textbf{Tiempo/par} \\
+        \midrule
+        Log-distancia & -- & -- & -- \\
+        $k$-NN (línea base) & -- & -- & -- \\
+        Random Forest & -- & -- & -- \\
+        Gradient Boosting & -- & -- & -- \\
+        Modelo físico (ITM) & 0 & 0 & 0,74~ms \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Optimización}
+
+\pendiente{tabla con $C(g^*)$, $M_{\min}$, brecha $\Delta$ y tiempo para la selección manual, la malla con el ITM, el algoritmo genético y PSO, con SF7 y SF12 y $M_{\text{seg}} = 5$~dB; mapa de cobertura con la solución y las candidatas manuales; sensibilidad de la solución a $M_{\text{seg}}$}.
+
+% =====================================================================
+\section{Discusión y trabajo futuro}
+\label{sec:discusion}
+% =====================================================================
+
+El primer resultado relevante es metodológico. La justificación de un modelo sustituto depende de que el modelo físico sea costoso: con el método de Bullington, el sustituto apenas sería más rápido que la simulación. Con el ITM la diferencia medida es de unas 6 veces, menor que la estimada al plantear la propuesta, de modo que el ahorro real del sustituto depende del costo de sus descriptores y se debe medir antes de afirmarlo. El estudio mantiene el modelo Longley-Rice planteado en la propuesta. \pendiente{discutir el error del sustituto y la brecha de la optimización cuando estén los resultados}.
+
+El uso del ITM introduce tres condiciones que conviene declarar. Primero, su dominio de validez comienza en 1~km, por lo que los enlaces cortos se tratan con otro modelo y la etiqueta tiene un escalón de unos 13~dB en ese límite. Segundo, el ITM corrige la refractividad con la altitud: con el valor de referencia de 301 unidades N, $N_s$ quedaría por debajo de 250, fuera de su rango de validez, en el 83~\% de los enlaces; con $N_0 = 365$, tomado de la UIT-R P.453~\cite{itur_p453}, queda dentro. Tercero, en el 92,6~\% de los enlaces el modelo opera fuera de la combinación de parámetros recomendada por la cercanía del horizonte. El sustituto aprenderá a imitar esas predicciones del ITM, no la propagación real; por eso la verificación con SPLAT! y, sobre todo, con mediciones de campo es necesaria para valorar la exactitud de las etiquetas.
+
+Los resultados corresponderán al desempeño estimado por simulación y no a una validación experimental de la red. El MDE representa el terreno desnudo, sin vegetación, edificaciones ni cultivos, que también obstruyen la señal~\cite{riveraguzman2022lora}. El sustituto se mide contra el modelo físico y no contra mediciones reales.
+
+Como trabajo futuro se plantea evaluar el sustituto en una segunda zona de terreno montañoso no usada en el entrenamiento, ya preparada para la zona norte de Los Santos~\cite{rojas2026recopilacion}; restringir los dispositivos a las áreas de cultivos y pastos del IGN; extender la optimización a varios gateways; incorporar la atenuación por vegetación; probar la sensibilidad a modelos de elevación globales de 30~m; y validar las predicciones con mediciones en el Living Lab.
+
+\section*{Agradecimientos}
+
+Esta investigación se realizó en la Escuela de Ciencias de la Computación e Informática (ECCI) de la Universidad de Costa Rica. Se utilizó un asistente de inteligencia artificial (Claude, de Anthropic) como apoyo en la programación del flujo de datos y en la redacción y revisión de este documento; todo el contenido fue revisado por los autores. \pendiente{ajustar la declaración de uso de IA según las herramientas realmente utilizadas}
+
+\bibliographystyle{IEEEtran}
+\bibliography{References}
+
+\end{document}

@@ -1,0 +1,5 @@
+Lugar,Resultado de Nominatim,Latitud,Longitud,Este CRTM05 (m),Norte CRTM05 (m),Dentro del recuadro,Distancia al centro (km),Rumbo desde el centro (°),Elevación en el MDE (m)
+Llano Grande,"Llano Grande, Cartago, 30110, Costa Rica",9.9389,-83.9086,510021.7526,1098987.8825,sí,1.2620,64.5718,2279.9465
+Tierra Blanca,"Tierra Blanca, Cartago, 30108, Costa Rica",9.9156,-83.8928,511757.9418,1096416.6813,sí,3.5198,125.2075,2092.2957
+Volcán Irazú,"Volcán Irazú, Santa Rosa, Oreamuno, Cartago, 30705, Costa Rica",9.9814,-83.8477,516702.1284,1103696.0531,no,9.4190,56.1245,
+Ladera regional (plano ajustado al MDE),"sube hacia el rumbo 42°, a 14° del rumbo al Irazú",,,,,,,41.6379,

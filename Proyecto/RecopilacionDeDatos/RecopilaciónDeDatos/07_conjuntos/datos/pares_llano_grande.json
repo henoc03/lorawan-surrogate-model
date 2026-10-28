@@ -1,0 +1,47 @@
+{
+  "zona": "Llano Grande",
+  "papel": "desarrollo",
+  "semilla": 42,
+  "epsg": 8908,
+  "recuadro": [
+    503882.0,
+    1093446.0,
+    513882.0,
+    1103446.0
+  ],
+  "celda_m": 10.0,
+  "interpolador_mde": "Clough–Tocher",
+  "n_gateways": 3000,
+  "n_pares": 595244,
+  "tramos_distancia_m": [
+    100.0,
+    250.0,
+    500.0,
+    1000.0,
+    2000.0,
+    3000.0,
+    4000.0,
+    5000.0,
+    7000.0
+  ],
+  "alturas_gateway_m": [
+    4.0,
+    6.0,
+    12.0,
+    18.0,
+    24.0,
+    30.0
+  ],
+  "altura_nodo_m": 1.0,
+  "frecuencia_hz": 915000000.0,
+  "muestras_perfil": 1024,
+  "sha256": "1d9a2326113dc610d553ac638df88bde46c5a377e0c2c6a509e136a8d96d2590",
+  "versiones": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "pandas": "3.0.6",
+    "geopandas": "1.2.0",
+    "shapely": "2.2.0",
+    "rasterio": "1.5.2"
+  }
+}

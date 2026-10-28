@@ -1,0 +1,6 @@
+,Pares evaluados,Con línea de vista (%),Exponente n,RMSE (dB),RMSE con línea de vista (dB),RMSE sin línea de vista (dB)
+"Llano Grande, validación en el pliegue 0 (NO)",148030.0000,14.7625,3.9829,15.1010,20.1213,14.0505
+"Llano Grande, validación en el pliegue 1 (NE)",153797.0000,15.1264,3.8926,16.0841,20.0625,15.2666
+"Llano Grande, validación en el pliegue 2 (SO)",140052.0000,26.6772,4.1509,17.3787,27.9278,11.3193
+"Llano Grande, validación en el pliegue 3 (SE)",153365.0000,23.0346,4.0164,14.4473,23.3843,10.3699
+"Los Santos norte, ajustando con todo Llano Grande",200000.0000,15.3970,4.0114,14.5079,22.7087,12.4473

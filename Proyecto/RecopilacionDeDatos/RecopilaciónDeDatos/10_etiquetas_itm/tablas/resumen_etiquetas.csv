@@ -1,0 +1,15 @@
+,valor
+Pares etiquetados,100000
+con ITM (d ≥ 1 km),60541
+con Bullington (d < 1 km),39459
+Pares con línea de vista (%),19.822
+Pérdida mediana (dB),138.52481952603114
+Pérdida p5 / p95 (dB),78.5 / 179.4
+"ITM menos Bullington, mediana en d ≥ 1 km (dB)",13.253216684133207
+Pares ITM con aviso kwx ≥ 3 (%),92.63143985067971
+"Tiempo ITM por par, un núcleo, 1000 pares en secuencia (ms)",0.7209738259989535
+Tiempo ITM por par dentro de los 12 procesos (ms),1.0917802673133625
+"Tiempo Bullington por par, mismo equipo (µs)",123.00377691122958
+ITM / Bullington (veces),5.861395837619459
+Tiempo de pared del ITM con 12 procesos (s),5.815903944007005
+Equipo,"x86_64, Linux, 12 núcleos lógicos"
