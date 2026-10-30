@@ -1,0 +1,6 @@
+{
+  "mejora_40000_a_maximo_db": 0.024912140740069866,
+  "mejora_menor_que_umbral": true,
+  "nota": "No evalúa un conjunto mayor de 100000 ni prueba suficiencia universal; 12 evaluaciones por tamaño comparten datos y no son independientes.",
+  "tiempo_total_s": 46.29417637499864
+}

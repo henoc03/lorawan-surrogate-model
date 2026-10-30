@@ -1,0 +1,30 @@
+{
+  "modelo": "HistGradientBoostingRegressor",
+  "max_iter": 300,
+  "learning_rate": 0.1,
+  "max_leaf_nodes": 31,
+  "early_stopping": false,
+  "semillas": [
+    42,
+    43,
+    44
+  ],
+  "tamanos": [
+    2000,
+    5000,
+    10000,
+    20000,
+    40000,
+    "maximo"
+  ],
+  "validacion": "4 cuadrantes; subconjuntos anidados por terreno × distancia",
+  "umbral_exploratorio_mejora_db": 0.1,
+  "sha256_npz": "8bda9d9a59b968e89f4fd5a286a0b2ccea906ee650d5cd7d7cf8710b7dc5b887",
+  "python": "3.12.9",
+  "versiones": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1"
+  }
+}
