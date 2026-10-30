@@ -13,11 +13,13 @@
 - Tarea 3.6. Se mide el tiempo por par del ITM en un solo núcleo, aunque el cálculo se reparta entre varios.
 
 Cada par guarda el código de aviso del ITM (kwx) y qué condición lo disparó, para no ocultar los pares en los que el
-modelo opera fuera de su rango recomendado. La verificación con SPLAT! (tarea 3.4) queda pendiente.
+modelo opera fuera de su rango recomendado. La versión 2 usa un adaptador local
+verificado contra el núcleo ITM de SPLAT!; conserva el conjunto original.
 
-Requiere haber ejecutado generar_datos.py. Todo se guarda en 10_etiquetas_itm/. Uso, desde la carpeta del proyecto:
-    .venv/bin/python RecopilaciónDeDatos/etiquetas_itm.py
+Requiere haber ejecutado generar_datos.py. Todo se guarda en 10_etiquetas_itm_v2/. Uso:
+    uv run --python .venv/bin/python RecopilaciónDeDatos/etiquetas_itm.py
 """
+import argparse
 import hashlib
 import json
 import math
@@ -27,12 +29,7 @@ import time
 from multiprocessing import Pool
 from pathlib import Path
 
-import matplotlib as mpl
-
-mpl.use("Agg")
-
 import itmlogic
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import rasterio
@@ -40,13 +37,14 @@ from itmlogic.preparatory_subroutines.qlrpfl import qlrpfl
 from itmlogic.preparatory_subroutines.qlrps import qlrps
 from itmlogic.statistics.avar import avar
 from scipy.ndimage import map_coordinates
+from itm_compatible import altitud_media_interior, qlrpfl as qlrpfl_compatible
 
 AQUI = Path(__file__).resolve().parent
-ETAPA = AQUI / "10_etiquetas_itm"
+ETAPA = AQUI / "10_etiquetas_itm_v2"
 
 # ── Parámetros de la Fase 3 (Tabla III del artículo) ──────────────────────────────────────────────
 SEMILLA = 42
-N_PARES = 100_000            # PENDIENTE: buscar literatura que justifique este tamaño
+N_PARES = 100_000            # Presupuesto inicial; evaluar_tamano_itm.py estudia su suficiencia
 D_MIN_ITM = 1000.0           # m; por debajo, Bullington
 F_MHZ = 915.0
 N0_FEBRERO, N0_AGOSTO = 360.0, 370.0     # UIT-R P.453-14, figuras 1 y 2, leídas sobre Costa Rica
@@ -73,16 +71,16 @@ def ruta(tipo, nombre):
     return r
 
 
-def itm_p2p(perfil, paso, h_tx, h_rx, n0=N0):
+def itm_p2p(perfil, paso, h_tx, h_rx, n0=N0, compatibilidad_splat=True):
     # Pérdida mediana del ITM punto a punto (50 % de tiempo, ubicaciones y situaciones), en dB, y el estado interno.
     prop = {}
-    zsys = float(np.mean(perfil))
+    zsys = altitud_media_interior(perfil) if compatibilidad_splat else float(np.mean(perfil))
     prop["wn"], prop["gme"], prop["ens"], prop["zgnd"] = qlrps(F_MHZ, zsys, n0, POLARIZACION, EPS_R, SIGMA)
     prop["hg"] = [h_tx, h_rx]
     prop["klimx"] = 0; prop["mdvarx"] = 12; prop["lvar"] = 5; prop["klim"] = CLIMA; prop["mdvar"] = 12
     prop["kwx"] = 0
     prop["pfl"] = [len(perfil) - 1, paso] + list(perfil)
-    prop = qlrpfl(prop)
+    prop = qlrpfl_compatible(prop) if compatibilidad_splat else qlrpfl(prop)
     libre = 32.45 + 20 * math.log10(F_MHZ) + 20 * math.log10(prop["dist"] / 1000)
     exceso, prop = avar(0.0, 0.0, 0.0, prop)
     return libre + exceso, prop
@@ -110,6 +108,15 @@ def etiquetar(fila):
 
 
 def main():
+    import matplotlib as mpl
+    mpl.use("Agg")
+    import matplotlib.pyplot as plt
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--procesos", type=int, default=min(12, os.cpu_count() or 1))
+    args = parser.parse_args()
+    if args.procesos < 1:
+        parser.error("--procesos debe ser positivo")
     t_inicio = time.perf_counter()
     print(f"itmlogic {getattr(itmlogic, '__version__', '1.2')}, N0 = {N0:.0f} (UIT-R P.453-14, figs. 1 y 2)")
 
@@ -148,7 +155,7 @@ def main():
     fn, cn = np.divmod(d["celda_nodo"].to_numpy(), N_CELDAS)
     tareas = list(zip(fg[usa_itm], cg[usa_itm], fn[usa_itm], cn[usa_itm], d["dist_m"].to_numpy(np.float64)[usa_itm],
                       d["h_ant_gw_m"].to_numpy(np.float64)[usa_itm]))
-    nucleos = os.cpu_count()
+    nucleos = args.procesos
     print(f"ITM en {len(tareas):,} pares de 1 km o más, repartidos en {nucleos} procesos…")
     t0 = time.perf_counter()
     with Pool(nucleos) as pool:
@@ -175,9 +182,6 @@ def main():
         etiquetar(tareas[i])
     ms_par = (time.perf_counter() - t0) / banco.size * 1e3
     ms_par_pool = res[:, 7].mean() * 1e3
-    us_bullington = float(pd.read_csv(AQUI / "06_simulador" / "tablas" / "rendimiento.csv", index_col=0)
-                          .loc["Tiempo por par (µs)", "valor"])
-
     # ── Guardado ──────────────────────────────────────────────────────────────────────────────────
     X = d[COLUMNAS_X].to_numpy(np.float32)
     y = d["perdida_db"].to_numpy(np.float32)
@@ -202,7 +206,11 @@ def main():
         "epsilon_r": EPS_R, "sigma_s_m": SIGMA, "polarizacion": "vertical", "clima": "ecuatorial",
         "variabilidad": "mediana: 50 % de tiempo, ubicaciones y situaciones", "altura_nodo_m": H_NODO,
         "perfil": "un punto cada 10 m como máximo, interpolación bilineal", "sha256": huella,
-        "pendiente": ["verificación con SPLAT! (tarea 3.4)", "justificación bibliográfica del tamaño del conjunto"],
+        "version_etiquetas": 2,
+        "compatibilidad_splat": "índice receptor en qlrpfl y media interior del perfil como SPLAT! 1.4.2",
+        "verificacion": "11_validacion_fase3/; contraste del núcleo ITM, no validación de campo",
+        "justificacion_tamano": "presupuesto inicial; curva piloto propia en 11_validacion_fase3/ y FASE3.md",
+        "pendiente": ["validez física de enlaces con aviso 3"],
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # ── Tablas ────────────────────────────────────────────────────────────────────────────────────
@@ -217,10 +225,8 @@ def main():
         "Pares ITM con aviso kwx ≥ 3 (%)": con_aviso3.mean() * 100,
         "Tiempo ITM por par, un núcleo, 1000 pares en secuencia (ms)": ms_par,
         f"Tiempo ITM por par dentro de los {nucleos} procesos (ms)": ms_par_pool,
-        "Tiempo Bullington por par, mismo equipo (µs)": us_bullington,
-        "ITM / Bullington (veces)": ms_par * 1e3 / us_bullington,
         f"Tiempo de pared del ITM con {nucleos} procesos (s)": t_pared,
-        "Equipo": f"{platform.machine()}, {platform.system()}, {nucleos} núcleos lógicos",
+        "Equipo": f"{platform.machine()}, {platform.system()}, {os.cpu_count()} núcleos lógicos; {nucleos} procesos",
     }})
     resumen.to_csv(ruta("tablas", "resumen_etiquetas.csv"), float_format="%.4f", encoding="utf-8")
     print(resumen.to_string())
