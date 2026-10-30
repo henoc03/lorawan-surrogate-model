@@ -63,7 +63,7 @@ shutil.copy(AQUI / "09_escenarios_optimizacion" / "figuras" / "zona_busqueda.png
 print("  → tex/images/zona_busqueda.png")
 
 # ── Etiquetas con el ITM: la figura de etiquetas_itm.py (Fase 3) ───────────────────────────────────
-shutil.copy(AQUI / "10_etiquetas_itm" / "figuras" / "etiquetas_itm.png", IMAGENES / "etiquetas_itm.png")
+shutil.copy(AQUI / "10_etiquetas_itm_v2" / "figuras" / "etiquetas_itm.png", IMAGENES / "etiquetas_itm.png")
 print("  → tex/images/etiquetas_itm.png")
 
 # ── MDE de Llano Grande con relieve sombreado ─────────────────────────────────────────────────────

@@ -43,10 +43,14 @@
 \title{Trabajo pendiente, explicado de forma sencilla\\[0.3em]
 \large Ubicación de un gateway LoRaWAN en Llano Grande de Cartago}
 \author{Grupo 2 · CI-0134 Investigación en Ciencias de la Computación\\Universidad de Costa Rica}
-\date{26 de octubre de 2026}
+\date{29 de octubre de 2026}
 
 \begin{document}
 \maketitle
+
+\begin{alerta}{Actualización de la Fase 3: 29 de octubre}
+El contraste con el núcleo ITM de SPLAT! detectó un índice incorrecto del receptor en \texttt{itmlogic}~1.2. Un adaptador local lo corrige e iguala la media interior del perfil. Se conservaron las etiquetas originales y se regeneraron los 100\,000 pares en \texttt{10\_etiquetas\_itm\_v2/}, que es la versión que debe usarse en adelante. El contraste ampliado de 2000 enlaces presentó una diferencia máxima de 0,00221~dB y todos los avisos coincidieron. Una curva piloto con las etiquetas corregidas respalda el presupuesto inicial de datos. Sigue abierto el problema de validez física: el 92,6~\% de los enlaces ITM conserva aviso~3. Véase \texttt{FASE3.md} para resultados, límites y comandos con \texttt{uv}. Las instrucciones históricas de archivos y tiempos de este documento deben leerse con esa actualización.
+\end{alerta}
 
 \section*{Para qué sirve este documento}
 
@@ -284,7 +288,7 @@ Cambiar \texttt{LIVING\_LAB} y \texttt{PROVISIONAL} en \texttt{RecopilaciónDeDa
 \end{itemize}
 \end{caja}
 
-\subsection[Fase 3. Modelo físico y conjunto de datos sintético (casi completa)]{Fase 3. Modelo físico y conjunto de datos sintético \quad \textcolor{ForestGreen}{Hecha el 28 de octubre} \textcolor{Chocolate}{(pendientes: SPLAT! y justificar los 100\,000 pares)}}
+\subsection[Fase 3. Verificación numérica realizada; validez física abierta]{Fase 3. Modelo físico y conjunto de datos sintético \quad \textcolor{ForestGreen}{Verificación numérica realizada el 29 de octubre} \textcolor{Chocolate}{(validez física abierta)}}
 
 \begin{fase}
 \sout{3.1} & \sout{Cambiar el modelo físico a Longley-Rice} &
@@ -306,16 +310,16 @@ Cambiar \texttt{LIVING\_LAB} y \texttt{PROVISIONAL} en \texttt{RecopilaciónDeDa
 \textcolor{gray}{La recomendación dice usar esos mapas si no hay datos locales. Cambiar $N_0$ en $\pm 10$ mueve la pérdida menos de 0,15~dB} & \\
 \addlinespace
 3.4 & Verificar con SPLAT! &
-Nada &
-\textbf{Comparar unos 20 enlaces calculados con \texttt{itmlogic} y con SPLAT!} (pospuesto por decisión del grupo) &
+Hecho: contraste con la rutina ITM original de SPLAT!~1.4.2 usando los mismos perfiles. Tras corregir el adaptador local, diferencia máxima de 0,00221~dB en 2000 enlaces y coincidencia de todos los avisos &
+Interpretar los avisos de validez física; el contraste numérico no los elimina &
 --- &
-Usar los mismos parámetros de \texttt{etiquetas\_itm.py} ($N_0 = 365$, suelo $\varepsilon_r = 15$, $\sigma = 0{,}005$, clima ecuatorial, polarización vertical) y pares de \texttt{pares\_itm\_llano\_grande\_muestra.csv} & \\
+\texttt{verificar\_itm\_splat.py}; resultados en \texttt{11\_validacion\_fase3/}; explicación y comandos en \texttt{FASE3.md} & \\
 \addlinespace
 3.5 & Generar el conjunto de datos con Longley-Rice &
 Hecho: \textbf{100\,000 pares} de Llano Grande, sorteados manteniendo la proporción de los 27 tipos de terreno del gateway y los 8 rangos de distancia: 60\,541 con Longley-Rice y 39\,459 con Bullington &
-\textbf{Buscar literatura que justifique el tamaño del conjunto} (por ahora es una decisión del grupo) &
+Hecho: presupuesto inicial respaldado por una curva propia con cuatro cuadrantes y tres semillas. La mejora de 40\,000 al máximo de entrenamiento es 0,025~dB de RMSE; no es un tamaño universal &
 --- &
-\texttt{10\_etiquetas\_itm/datos/}\allowbreak\texttt{pares\_itm\_llano\_grande.npz} (para entrenar) y \texttt{.csv.gz} (todas las columnas). La curva de aprendizaje con Bullington ya indica que con unos 20\,000 pares el modelo aprende casi todo & \\
+Usar \texttt{10\_etiquetas\_itm\_v2/datos/}\allowbreak\texttt{pares\_itm\_llano\_grande.npz}. Curva y fuentes en \texttt{FASE3.md}; la curva anterior de Bullington no justificaba las etiquetas mixtas & \\
 \addlinespace
 \sout{3.6} & \sout{Medir el tiempo de Longley-Rice} &
 \textcolor{gray}{Hecho en la computadora del proyecto: 0,74~ms por par en un solo núcleo (1000 pares seguidos), frente a 123~$\mu$s de Bullington: unas \textbf{6 veces} más, no 16} &

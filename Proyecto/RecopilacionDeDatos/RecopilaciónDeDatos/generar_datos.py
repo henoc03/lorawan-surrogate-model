@@ -1074,6 +1074,9 @@ INVENTARIO.append((AQUI / "registro_ejecucion.txt", "Todo lo que imprimió la ej
 minutos = (time.perf_counter() - T_INICIO) / 60
 lineas = [
     "# Recopilación de datos: Llano Grande y Los Santos norte", "",
+    "**Continuación de la fase 3:** usar `10_etiquetas_itm_v2/datos/pares_itm_llano_grande.npz` "
+    "para el modelado definitivo. `07_conjuntos/` contiene etiquetas Bullington y `10_etiquetas_itm/` "
+    "conserva la primera versión mixta. Ver resultados, límites y comandos con uv en [FASE3.md](../FASE3.md).", "",
     "Todo lo que produce el cuaderno `RecopilacionDatos_LlanoGrande.ipynb`, ordenado por etapa. "
     "Esta carpeta se genera completa con:", "",
     "```bash", ".venv/bin/python RecopilaciónDeDatos/generar_datos.py", "```", "",
@@ -1102,7 +1105,9 @@ lineas += ["### Raíz", "", "| Archivo | Contenido |", "|---|---|",
            "| [generar_datos.py](generar_datos.py) | El script que genera todo esto. |",
            "| [verificar_ubicacion.py](verificar_ubicacion.py) | Verifica con OpenStreetMap e imagen satelital que el recuadro es Llano Grande; escribe en `01_curvas_nivel/`. Requiere internet. |",
            "| [escenarios_optimizacion.py](escenarios_optimizacion.py) | Zona de búsqueda Ω y malla de 324 dispositivos (Fase 2); escribe en `09_escenarios_optimizacion/`. |",
-           "| [etiquetas_itm.py](etiquetas_itm.py) | Etiqueta 100 000 pares con Longley-Rice (≥ 1 km) y Bullington (Fase 3); escribe en `10_etiquetas_itm/`. |",
+           "| [etiquetas_itm.py](etiquetas_itm.py) | Etiqueta 100 000 pares con ITM corregido (≥ 1 km) y Bullington; escribe en `10_etiquetas_itm_v2/`. |",
+           "| [verificar_itm_splat.py](verificar_itm_splat.py) | Contraste con el núcleo ITM original de SPLAT! sobre perfiles idénticos. |",
+           "| [evaluar_tamano_itm.py](evaluar_tamano_itm.py) | Curva piloto con etiquetas corregidas, cuatro cuadrantes y tres semillas. |",
            "| [figuras_articulo.py](figuras_articulo.py) | Genera las figuras del artículo en `../tex/images/`. |",
            "| [registro_ejecucion.txt](registro_ejecucion.txt) | Todo lo que imprimió la ejecución, incluidas las tablas en texto. |", ""]
 (AQUI / "README.md").write_text("\n".join(lineas), encoding="utf-8")
