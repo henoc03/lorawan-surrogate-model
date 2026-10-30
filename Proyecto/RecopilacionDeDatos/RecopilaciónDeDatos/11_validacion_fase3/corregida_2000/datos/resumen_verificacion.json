@@ -1,0 +1,35 @@
+{
+  "alcance": "núcleo point_to_point_ITM de SPLAT! 1.4.2, no interfaz geográfica ni validación de campo",
+  "fuente_url": "https://www.qsl.net/kd2bd/splat-1.4.2.tar.bz2",
+  "sha256_itwom3.0_cpp": "7ba804bc69ce72e3cbd393d8ca4d0b3f93b4181acdfe0851a1c4704fbd003769",
+  "sha256_adaptador": "855494739fc8ba0b0b9eb5ac5e2d0a5e63c8e31c031bc76ae82d38b6807ce5f0",
+  "parametros": {
+    "frecuencia_mhz": 915.0,
+    "N0": 365.0,
+    "epsilon_r": 15.0,
+    "sigma": 0.005,
+    "clima": 1,
+    "polarizacion": 1,
+    "h_nodo_m": 1.0,
+    "porcentajes": "50/50/50"
+  },
+  "sha256_etiquetas_csv_gz": "e5b64ca74cd3d3b20b8108784f8c59de4381288a2827ffa1c24803209e4b69c7",
+  "sha256_mde": "34389340ca3f3ec6c0bcfb7d507313b759e3f34c07fbd08d96f875033e2f730d",
+  "seleccion": "200 por cada tramo [1,2,3,4,5,7] km × kwx 0/3; semilla 42",
+  "version_itmlogic": "corregida",
+  "n": 2000,
+  "tolerancia_numerica_db": 0.01,
+  "mae_db": 0.0001742011586641894,
+  "max_abs_db": 0.0022074565029015503,
+  "avisos_coinciden": 2000,
+  "max_error_reproduccion_db": 4.996917802202461e-05,
+  "pasa": true,
+  "python": "3.12.9",
+  "versiones": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "pandas": "3.1.0",
+    "rasterio": "1.5.2",
+    "itmlogic": "1.2"
+  }
+}

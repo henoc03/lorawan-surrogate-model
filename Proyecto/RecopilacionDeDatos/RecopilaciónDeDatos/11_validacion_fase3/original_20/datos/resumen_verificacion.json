@@ -1,0 +1,24 @@
+{
+  "alcance": "núcleo point_to_point_ITM de SPLAT! 1.4.2, no interfaz geográfica ni validación de campo",
+  "fuente_url": "https://www.qsl.net/kd2bd/splat-1.4.2.tar.bz2",
+  "sha256_itwom3.0_cpp": "7ba804bc69ce72e3cbd393d8ca4d0b3f93b4181acdfe0851a1c4704fbd003769",
+  "sha256_etiquetas_csv_gz": "25fd23a5b4c28ee572836579456287653c8e7c05c091de026035999ce9d6a7bd",
+  "sha256_mde": "34389340ca3f3ec6c0bcfb7d507313b759e3f34c07fbd08d96f875033e2f730d",
+  "seleccion": "2 por cada tramo [1,2,3,4,5,7] km × kwx 0/3; semilla 42",
+  "version_itmlogic": "original",
+  "n": 20,
+  "tolerancia_numerica_db": 0.1,
+  "mae_db": 0.16263986797196567,
+  "max_abs_db": 2.3946939542093446,
+  "avisos_coinciden": 20,
+  "max_error_reproduccion_db": 4.9416916652944565e-05,
+  "pasa": false,
+  "python": "3.12.9",
+  "versiones": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "pandas": "3.1.0",
+    "rasterio": "1.5.2",
+    "itmlogic": "1.2"
+  }
+}

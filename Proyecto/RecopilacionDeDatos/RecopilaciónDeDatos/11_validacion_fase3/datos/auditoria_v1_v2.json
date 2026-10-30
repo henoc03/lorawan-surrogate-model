@@ -1,0 +1,15 @@
+{
+  "n_total": 100000,
+  "n_itm": 60541,
+  "descriptores_y_muestreo_conservados": true,
+  "bullington_identico": true,
+  "sha256_v2_correcto": true,
+  "extremos_en_su_cuadrante": true,
+  "delta_itm_mae_db": 0.023832694092542916,
+  "delta_itm_abs_max_db": 19.373077392578125,
+  "delta_itm_abs_p95_db": 0.0051727294921875,
+  "cambios_mayores_0_1_db": 1190,
+  "cambios_mayores_1_db": 348,
+  "avisos_cambiados": 1,
+  "avisos_kwx3_v2": 56081
+}
