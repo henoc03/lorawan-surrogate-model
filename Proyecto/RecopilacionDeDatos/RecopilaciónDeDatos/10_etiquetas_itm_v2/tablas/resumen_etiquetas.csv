@@ -1,0 +1,13 @@
+,valor
+Pares etiquetados,100000
+con ITM (d ≥ 1 km),60541
+con Bullington (d < 1 km),39459
+Pares con línea de vista (%),19.822
+Pérdida mediana (dB),138.52190000000002
+Pérdida p5 / p95 (dB),78.5 / 179.4
+"ITM menos Bullington, mediana en d ≥ 1 km (dB)",13.244900423028852
+Pares ITM con aviso kwx ≥ 3 (%),92.6330916238582
+"Tiempo ITM por par, un núcleo, 1000 pares en secuencia (ms)",0.3284687500272412
+Tiempo ITM por par dentro de los 4 procesos (ms),0.3540629042559775
+Tiempo de pared del ITM con 4 procesos (s),5.996876124991104
+Equipo,"arm64, Darwin, 8 núcleos lógicos; 4 procesos"
