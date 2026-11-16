@@ -1,0 +1,7 @@
+,pares auditados,RMSE (dB),Sesgo (dB),Dentro del umbral
+Llano Grande (entrenamiento),2000,1.9291684221504923,-0.052805373357451335,True
+"Los Santos, MDE original",2000,2.562002216036619,-0.3774419971965933,True
+"Los Santos, MDE de 30 m",2000,4.349978137759019,-1.5153154128450874,False
+"Los Santos, ruido σ = 5 m",2000,3.712189860153524,-1.1802036824926367,False
+"Los Santos, terreno suavizado",2000,1.9931583370684645,0.8562669577025794,True
+"Los Santos, antenas de 45 m",2000,2.1538715806334907,-0.23505868289571605,True

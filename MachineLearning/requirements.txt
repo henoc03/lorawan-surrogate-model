@@ -1,0 +1,16 @@
+# Fases 3 a 6 (cuadernos Fase*/ y módulo lora_sustituto). Las fases 1-2 usan RecopilacionDeDatos/requirements.txt.
+# PyTorch con CUDA se instala aparte (ver README):
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.1.1
+rasterio==1.5.2
+scikit-learn==1.9.1
+matplotlib==3.11.2
+threadpoolctl==3.8.0
+joblib==1.6.0
+shap==0.54.1
+itmlogic==1.2
+jupyter==1.1.1
+ipykernel==7.4.0
+nbconvert==7.17.2
