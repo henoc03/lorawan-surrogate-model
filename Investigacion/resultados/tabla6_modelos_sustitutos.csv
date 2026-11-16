@@ -1,6 +1,0 @@
-,RMSE (dB),± entre cuadrantes,MAE (dB),Tiempo/par,Configuración,Veces más rápido que ITM
-Log-distancia,20.19461893991095,1.6988588147275325,16.33456053765344,0 µs,L = a + 10 n log10 d,7660.500013646136
-k-NN (línea base),5.681174459178687,0.13652978196134352,4.076655608723902,185 µs,k = 10,2.531164814182997
-Random Forest,3.224854634804822,0.4007826955606178,2.0524423385364643,153 µs,"hoja mín. 5, 50 % de variables",3.060373532953804
-Gradient Boosting,3.1863536788715217,0.40887573310556535,2.0290589588802583,126 µs,"hasta 1500 iteraciones, 63 hojas, lr 0,05",3.719848896356691
-Modelo físico (ITM),0.0,0.0,0.0,469 µs,itmlogic con adaptador compatible con SPLAT!,1.0

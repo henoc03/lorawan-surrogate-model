@@ -1,0 +1,19 @@
+# Entorno de los dos cuadernos (MachinelearningCRISP.ipynb e InvestigacionAplicado.ipynb) y del módulo lora_sustituto.
+# Python 3.12. PyTorch se instala aparte, para elegir la versión con CUDA o solo CPU:
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.1.1
+geopandas==1.2.0
+shapely==2.2.0
+pyproj==3.8.0
+rasterio==1.5.2
+scikit-learn==1.9.1
+matplotlib==3.11.2
+threadpoolctl==3.8.0
+joblib==1.6.0
+shap==0.54.1
+itmlogic==1.2
+jupyter==1.1.1
+ipykernel==7.4.0
+nbconvert==7.17.2

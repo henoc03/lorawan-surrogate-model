@@ -1,0 +1,15 @@
+{
+  "n_pares": 200000,
+  "pares_con_itm": 125000,
+  "sha256": "0a7736b78c47b8bc67ab111daf979304bba6c7551c0d3a7a6d91983f34c63828",
+  "etiqueta": "ITM punto a punto (itmlogic, adaptador compatible con SPLAT! 1.4.2) si d >= 1000 m; Bullington si no",
+  "n0": 365.0,
+  "epsilon_r": 15.0,
+  "sigma_s_m": 0.005,
+  "clima": "ecuatorial",
+  "polarizacion": "vertical",
+  "variabilidad": "mediana: 50 % de tiempo, ubicaciones y situaciones",
+  "altura_nodo_m": 1.0,
+  "muestreo": "todos los pares",
+  "semilla": 42
+}

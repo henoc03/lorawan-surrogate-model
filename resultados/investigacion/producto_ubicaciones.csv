@@ -1,0 +1,5 @@
+Método,x CRTM05,y CRTM05,Latitud,Longitud,Cota del terreno (m),Cobertura con 4 m (%),Altura necesaria (m),Cobertura con esa altura (%),C con 4 m,C con 6 m,C con 12 m,C con 18 m,C con 24 m,C con 30 m
+Selección manual (Punto más alto de Ω),511127.0,1100691.0,9.954294,-83.898517,2685.4,71.6,30.0,72.5,71.6,71.9,71.6,72.2,72.2,72.5
+Exhaustiva ITM (malla 100 m),509087.0,1098941.0,9.938476,-83.917126,2294.9,76.9,30.0,78.4,76.9,76.9,77.2,77.8,77.8,78.4
+Exhaustiva sustituto (malla 100 m),509087.0,1098941.0,9.938476,-83.917126,2294.9,76.9,30.0,78.4,76.9,76.9,77.2,77.8,77.8,78.4
+GA + sustituto,509077.0,1098961.0,9.938656,-83.917218,2292.6,79.6,4.0,79.6,79.6,76.9,77.2,77.2,77.5,77.5

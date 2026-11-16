@@ -1,7 +1,0 @@
-Caso,Simulador (dB),Esperado (dB),Pasa
-Terreno plano a 5 km,105.6557,105.6557,True
-Filo único con ν = -1.0,0.0000,0.0000,True
-Filo único con ν = +0.0,6.0329,6.0329,True
-Filo único con ν = +0.5,10.2878,10.2878,True
-Filo único con ν = +1.0,13.9257,13.9257,True
-Filo único con ν = +2.0,19.0429,19.0429,True

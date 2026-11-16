@@ -1,3 +1,0 @@
-SF,Mseg (dB),Mejor metaheurística,C sustituto (%),C manual (%),C exhaustiva ITM (%),¿Sustituto ≥ manual?,CPU sustituto / CPU exhaustiva,Pared sustituto / pared exhaustiva
-7,5.0,GA + sustituto,40.401234567901234,41.66666666666667,37.65432098765432,False,0.12688950951379355,0.37247711034547976
-12,5.0,PSO + sustituto,59.598765432098766,58.333333333333336,60.18518518518518,True,0.15033397701047743,0.49054692603820266

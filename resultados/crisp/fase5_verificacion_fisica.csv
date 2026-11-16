@@ -1,0 +1,4 @@
+,Caída media (pp),Caída máxima (pp),Soluciones con caída > 2 pp (%),Cumple el criterio de 2 pp
+Sustituto Bullington (10),0.7920000000000001,9.119999999999997,9.0,False
+Sustituto ITM (10),-0.845600000000001,0.1600000000000108,0.0,True
+Sustituto ITM (3),-3.0492000000000004,14.920000000000002,40.0,False

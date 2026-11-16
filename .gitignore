@@ -4,3 +4,14 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 *.log
+rapido/
+
+# Archivos auxiliares de LaTeX (VS Code / latexmk)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc

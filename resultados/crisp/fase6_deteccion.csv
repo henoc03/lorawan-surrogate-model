@@ -1,0 +1,7 @@
+Versión,Marcados por Mahalanobis (%),Marcados por rango (%),Descriptor más veces fuera de rango,RMSE del sustituto (dB),RMSE en pares marcados (dB),RMSE en pares no marcados (dB)
+Llano Grande (entrenamiento),1.0000940790667356,5.442810007324727,desnivel_m,2.241422985433194,2.3683669522566215,2.2334504673209077
+"Los Santos, MDE original",1.0375,11.346,dist_m,2.6605133403800054,3.5497367878663835,2.523098846105053
+"Los Santos, MDE de 30 m",0.951,11.1235,dist_m,4.44275620069567,4.186446332539672,4.473964135874875
+"Los Santos, ruido σ = 5 m",8.744499999999999,18.628,n_obstrucciones,3.847120249626458,4.893577169534766,3.5524113001228934
+"Los Santos, terreno suavizado",0.586,27.009,rugosidad_m,2.0848307693948587,1.97774059122835,2.1230916668546898
+"Los Santos, antenas de 45 m",2.452,100.0,h_ant_gw_m,2.1696139168172026,2.1696139168172026,
