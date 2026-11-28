@@ -15,3 +15,8 @@ rapido/
 *.out
 *.synctex.gz
 *.toc
+
+# Clúster
+.venv-cluster/
+logs/
+lora-ml_*.out

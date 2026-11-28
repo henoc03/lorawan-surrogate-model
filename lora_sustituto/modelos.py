@@ -9,7 +9,7 @@ from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
-from .config import PROCESOS, SEMILLA
+from .config import CLUSTER, PROCESOS, SEMILLA
 
 
 def _loguni(rng, a, b):
@@ -110,7 +110,7 @@ def hacer_knn(c):
 
 
 def hacer_rf(c):
-    return RandomForestRegressor(150, min_samples_leaf=c["hoja_min"], max_features=c["max_features"],
+    return RandomForestRegressor(300 if CLUSTER else 150, min_samples_leaf=c["hoja_min"], max_features=c["max_features"],
                                  n_jobs=PROCESOS, random_state=SEMILLA)
 
 
@@ -125,16 +125,21 @@ FAMILIAS = {
     "k-NN": dict(
         hacer=hacer_knn, rejilla=[{"k": k} for k in (5, 10, 20, 40)]),
     "Random Forest": dict(
-        hacer=hacer_rf, rejilla=[{"hoja_min": h, "max_features": mf} for h in (5, 20) for mf in (0.5, 1.0)]),
+        hacer=hacer_rf, rejilla=[{"hoja_min": h, "max_features": mf}
+                                 for h in ((2, 5, 20) if CLUSTER else (5, 20)) for mf in (0.5, 1.0)]),
     "HGB": dict(
-        hacer=hacer_hgb, n_conf=12,
-        muestra=lambda rng: {"learning_rate": _loguni(rng, 0.02, 0.3), "max_leaf_nodes": int(rng.integers(15, 256)),
-                             "min_samples_leaf": int(round(_loguni(rng, 5, 500))),
+        hacer=hacer_hgb, n_conf=60 if CLUSTER else 12,
+        muestra=lambda rng: {"learning_rate": _loguni(rng, 0.01 if CLUSTER else 0.02, 0.3),
+                             "max_leaf_nodes": int(rng.integers(15, 1024 if CLUSTER else 256)),
+                             "min_samples_leaf": int(round(_loguni(rng, 2 if CLUSTER else 5, 500))),
                              "l2_regularization": _loguni(rng, 1e-4, 10.0),
-                             "max_features": float(rng.uniform(0.5, 1.0)), "max_iter": 1500}),
+                             "max_features": float(rng.uniform(0.5, 1.0)), "max_iter": 5000 if CLUSTER else 1500}),
+    # En el clúster la red es más grande y entrena más épocas con lotes más pequeños (la A100 lo absorbe).
     "Red neuronal": dict(
-        hacer=MLPTorch, n_conf=10,
-        muestra=lambda rng: {"capas": int(rng.integers(2, 6)), "ancho": int(rng.choice([64, 128, 256, 512])),
+        hacer=MLPTorch, n_conf=30 if CLUSTER else 10,
+        muestra=lambda rng: {"capas": int(rng.integers(2, 9 if CLUSTER else 6)),
+                             "ancho": int(rng.choice([128, 256, 512, 1024] if CLUSTER else [64, 128, 256, 512])),
                              "lr": _loguni(rng, 3e-4, 5e-3), "weight_decay": _loguni(rng, 1e-6, 1e-3),
-                             "lote": int(rng.choice([2048, 4096, 8192])), "epocas": int(rng.choice([20, 40, 60]))}),
+                             "lote": int(rng.choice([512, 1024, 2048, 4096] if CLUSTER else [2048, 4096, 8192])),
+                             "epocas": int(rng.choice([60, 120, 200] if CLUSTER else [20, 40, 60]))}),
 }
