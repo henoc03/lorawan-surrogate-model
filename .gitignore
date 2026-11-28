@@ -20,3 +20,7 @@ rapido/
 .venv-cluster/
 logs/
 lora-ml_*.out
+
+# Datos privados de acceso al clúster (no subir)
+MANUAL_CLUSTER.md
+.git-rewrite/
