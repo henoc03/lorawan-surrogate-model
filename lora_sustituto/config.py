@@ -9,23 +9,18 @@ import numpy as np
 
 # ── Rutas (todo relativo a la raíz del repositorio) ───────────────────────────────────────────────
 RAIZ = Path(__file__).resolve().parents[1]
-CRUDOS = RAIZ / "datos" / "crudos"
 DATOS = RAIZ / "datos" / "procesados"
 # Con LORA_RAPIDO=1 (prueba rápida de que el cuaderno CRISP corre), los modelos y resultados de calidad reducida
 # van a rapido/, ignorada por git, para no sobrescribir los entregados. Los datos no cambian: son idénticos.
-# Con LORA_CLUSTER=1 (ejecutar_cluster.sh), la búsqueda de la fase 3 es más amplia y sus salidas van a cluster/,
-# para compararlas con las entregadas sin reemplazarlas.
-CLUSTER = os.environ.get("LORA_CLUSTER") == "1"
-_SALIDAS = RAIZ / "rapido" if os.environ.get("LORA_RAPIDO") == "1" else RAIZ / "cluster" if CLUSTER else RAIZ
+_SALIDAS = RAIZ / "rapido" if os.environ.get("LORA_RAPIDO") == "1" else RAIZ
 MODELOS = _SALIDAS / "modelos"
 RESULTADOS = _SALIDAS / "resultados"
 RESULTADOS_CRISP = RESULTADOS / "crisp"
 RESULTADOS_INVESTIGACION = RESULTADOS / "investigacion"
-IMAGENES_ARTICULO = _SALIDAS / "articulo" / "images"
+IMAGENES_ARTICULO = RAIZ / "articulo" / "images"
 
 SEMILLA = 42
-# Procesos paralelos como máximo: 6 en el equipo de 16 GB de RAM; en el clúster lo fija ejecutar_cluster.sh.
-PROCESOS = int(os.environ.get("LORA_PROCESOS", 6))
+PROCESOS = 6                          # procesos paralelos como máximo (equipo de 16 GB de RAM)
 
 # ── Grilla y zonas ────────────────────────────────────────────────────────────────────────────────
 EPSG = 8908               # CRTM05
@@ -59,8 +54,9 @@ LOTE = 10_000
 
 # ── Descriptores ──────────────────────────────────────────────────────────────────────────────────
 COLUMNAS_X = ["dist_m", "desnivel_m", "h_ant_gw_m", "los", "despeje_fresnel_min", "h_obst_dom_m",
-              "pos_obst_dom", "n_obstrucciones", "frac_obstruida", "rugosidad_m"]
+              "pos_obst_dom", "n_obstrucciones", "frac_obstruida", "rugosidad_m", "angulo_hzn_gw", "angulo_hzn_nodo"]
 COLUMNAS_BARATAS = COLUMNAS_X[:3]    # no requieren extraer el perfil del terreno
+UMBRAL_RMSE_DB = 3.0                 # criterio de aceptación del sustituto (fase 3 de CRISP)
 
 # ── Presupuesto de enlace (Tabla III) ─────────────────────────────────────────────────────────────
 P_TX_DBM, G_TX_DBI, G_RX_DBI, L_CABLES_DB = 14.0, 2.0, 2.0, 0.0

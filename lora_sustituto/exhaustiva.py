@@ -1,6 +1,6 @@
 """Búsqueda exhaustiva (fuerza bruta) en una malla de candidatas, y selección manual (tareas 6.1 y 6.2).
 
-La exhaustiva evalúa cada candidata de la malla con un evaluador y elige la de mayor aptitud. Con ITM da la mejor
+La exhaustiva evalúa cada candidata de la malla con un evaluador y elige la de mayor aptitud. Con el modelo físico base da la mejor
 respuesta posible en esa malla (g*_malla), que es la referencia de la brecha Δ. La misma malla evaluada con el
 sustituto separa el error del modelo del error del optimizador.
 """

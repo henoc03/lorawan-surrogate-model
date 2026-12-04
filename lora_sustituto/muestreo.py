@@ -1,4 +1,4 @@
-"""Muestreo de pares gateway-nodo, extraído sin cambios del cuaderno (celda 24)."""
+"""Muestreo de pares gateway-nodo. Única copia: el cuaderno CRISP lo importa de aquí (sección 2.6)."""
 from types import SimpleNamespace
 
 import numpy as np

@@ -1,9 +1,8 @@
 """Simulador físico (espacio libre + difracción de Bullington, UIT-R P.526) y descriptores del trayecto.
-`J` y `simular` están copiados sin cambios del cuaderno (celda 28); `simular_pares` y `construir_X`
-reproducen las celdas 32 y 35 sin estado global."""
+Única copia de `J` y `simular`: el cuaderno CRISP los importa de aquí (sección 2.7)."""
 import numpy as np
 
-from .config import COLUMNAS_X, H_NODO, LAMBDA, LOTE, R_EFECTIVO, U
+from .config import COLUMNAS_X, H_NODO, LAMBDA, LOTE, PROCESOS, R_EFECTIVO, U
 from .terreno import perfiles
 
 
@@ -49,6 +48,9 @@ def simular(perfil, d, z_tx, z_rx):
         "n_obstrucciones": (obstruido[:, 1:] & ~obstruido[:, :-1]).sum(1) + obstruido[:, 0],
         "frac_obstruida": obstruido.mean(1),
         "rugosidad_m": (perfil - cuerda).std(1),
+        # Pendientes de horizonte de cada antena (las de Bullington): con etiqueta ITM bajan el RMSE de HGB de 3,18 a 2,73 dB.
+        "angulo_hzn_gw": s_tx,
+        "angulo_hzn_nodo": s_rx,
         "perdida_libre_db": l_libre,
         "perdida_filo_db": l_filo,
         "perdida_difraccion_db": l_dif,
@@ -86,7 +88,7 @@ def _trabajar(args):
     return {**sim, "z_gw": p.z_gw, "z_nodo": p.z_nodo}
 
 
-def simular_pares_paralelo(mde, p, procesos=6, trozo=20_000, h_nodo=H_NODO):
+def simular_pares_paralelo(mde, p, procesos=PROCESOS, trozo=20_000, h_nodo=H_NODO):
     """Igual que `simular_pares`, repartido en procesos (para matrices de cobertura de millones de pares).
     Añade z_gw y z_nodo a `p` y devuelve el diccionario de salidas."""
     from concurrent.futures import ProcessPoolExecutor

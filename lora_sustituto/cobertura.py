@@ -3,9 +3,9 @@
 Dos usos, con el mismo presupuesto (Tabla III del artículo):
 - N gateways (fase 5 de CRISP): matrices booleanas candidato × nodo y `cobertura_matriz`.
 - Un gateway en Ω (investigación): `Evaluador` calcula la pérdida desde una celda hacia los sensores, con el modelo
-  físico (etiqueta mixta: ITM desde 1 km, Bullington por debajo) o con el sustituto, y `cobertura_sensores` da C(g)
-  y Mmín(g). La pérdida no depende de SF ni de Mseg, así que el evaluador guarda una caché por celda y cuenta los
-  enlaces que calcula y el tiempo que tarda: es el costo de cada método.
+  físico base (ITM desde 1 km y Bullington UIT-R P.526 por debajo) o con el sustituto, que solo reemplaza la parte
+  de ITM; `cobertura_sensores` da C(g) y Mmín(g). La pérdida no depende de SF ni de Mseg, así que el evaluador guarda
+  una caché por celda y cuenta los enlaces que calcula y el tiempo que tarda: es el costo de cada método.
 """
 import time
 from dataclasses import dataclass
@@ -15,7 +15,7 @@ import numpy as np
 
 from . import config as C
 from .bullington import construir_X, simular_pares, simular_pares_paralelo
-from .itm import etiqueta_mixta
+from .itm import DIST_MIN_M, etiqueta_mixta
 
 
 @dataclass
@@ -97,7 +97,7 @@ def aptitud(cob, mmin):
 
 class Evaluador:
     def __init__(self, z, metodo, modelo=None, h_gw=C.H_GW_BASE, procesos=C.PROCESOS):
-        assert metodo in ("itm", "sustituto")
+        assert metodo in ("fisico", "sustituto")
         if metodo == "sustituto" and modelo is None:
             raise ValueError("El método 'sustituto' necesita un modelo entrenado")
         self.z, self.metodo, self.modelo, self.h_gw, self.procesos = z, metodo, modelo, float(h_gw), procesos
@@ -132,10 +132,15 @@ class Evaluador:
                 sim = simular_pares_paralelo(mde, q, procesos=self.procesos, h_nodo=C.H_SENSOR)
             else:
                 sim = simular_pares(mde, q, lote=2500, h_nodo=C.H_SENSOR)
-            if self.metodo == "itm":
+            if self.metodo == "fisico":
                 perdida[r], _ = etiqueta_mixta(mde, q, sim["perdida_db"], procesos=self.procesos, h_nodo=C.H_SENSOR)
             else:
-                perdida[r] = self.modelo.predict(construir_X(q, sim))
+                # Bajo 1 km el modelo físico base es Bullington, ya calculado junto con los descriptores: el sustituto solo
+                # reemplaza a ITM.
+                perdida[r] = sim["perdida_db"]
+                lejos = q.dist >= DIST_MIN_M
+                if lejos.any():
+                    perdida[r[lejos]] = self.modelo.predict(construir_X(q, sim)[lejos])
         return perdida.reshape(f.size, z.sensor_f.size)
 
     def perdidas(self, f, c):

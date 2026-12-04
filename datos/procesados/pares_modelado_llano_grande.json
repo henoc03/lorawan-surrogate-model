@@ -1,7 +1,7 @@
 {
   "n_pares": 100000,
   "pares_con_itm": 60541,
-  "sha256": "42e936d0fcd293014bbedbd4b20450f20607721d74e6069dcae4e0763ddee482",
+  "sha256": "4743076a3d2dcc36e6cd371014a12f1def70fcc1e61e894635bf0acdf74ecf5d",
   "etiqueta": "ITM punto a punto (itmlogic, adaptador compatible con SPLAT! 1.4.2) si d >= 1000 m; Bullington si no",
   "n0": 365.0,
   "epsilon_r": 15.0,

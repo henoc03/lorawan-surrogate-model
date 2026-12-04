@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Llano Grande en 3D · gateways LoRaWAN optimizados</title>
+<meta name="description" content="Vista 3D del relieve de Llano Grande de Cartago con los 5 gateways LoRaWAN ubicados por el algoritmo genético y los nodos con y sin señal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f2236; --ink2: #4b5b6c; --rule: #c9d3de; --paper: #ffffff;
+  --c1: #ffffcc; --c2: #a1dab4; --c3: #41b6c4; --c4: #225ea8;
+  --display: 'Archivo', system-ui, sans-serif; --body: 'Source Sans 3', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #eef5ef; color: var(--ink); font-family: var(--body); }
+#escena { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.panel {
+  position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left));
+  width: min(370px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto;
+  background: rgba(255,255,255,.94); border: 1px solid var(--rule); border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(15,34,54,.14); padding: 16px 18px 14px; backdrop-filter: blur(6px); z-index: 10;
+}
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--c4); font-weight: 700; }
+h1 { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.12; margin: 6px 0 4px; text-wrap: balance; }
+.sub { font-size: 14px; color: var(--ink2); line-height: 1.35; margin: 0; }
+.cifra { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 4px; padding-left: 12px; border-left: 5px solid var(--c3); }
+.cifra b { white-space: nowrap; font-family: var(--mono); font-size: 34px; line-height: 1; letter-spacing: -.02em; }
+.cifra span { font-size: 13px; color: var(--ink2); line-height: 1.25; }
+.leyenda { display: grid; gap: 6px; margin: 12px 0 6px; }
+.leyenda label { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; user-select: none; min-height: 28px; }
+.leyenda input { width: 18px; height: 18px; accent-color: var(--c4); margin: 0; }
+.pt { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--rule); }
+.tri { width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 16px solid var(--ink); position: relative; flex: none; }
+.tri::after { content: ""; position: absolute; left: -6px; top: 4px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--c1); }
+.control { margin-top: 10px; font-size: 13px; color: var(--ink2); }
+.control .fila { display: flex; justify-content: space-between; align-items: baseline; }
+.control output { font-family: var(--mono); color: var(--ink); font-weight: 700; }
+input[type=range] { width: 100%; accent-color: var(--c4); margin: 6px 0 0; }
+.botones { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+button { font: 600 14px var(--body); color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 7px 12px; cursor: pointer; min-height: 36px; }
+button:hover { border-color: var(--c4); }
+button[aria-pressed=true] { background: var(--c4); color: #fff; border-color: var(--c4); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--c3); outline-offset: 2px; }
+.pie { font-size: 11.5px; color: var(--ink2); margin-top: 12px; line-height: 1.35; border-top: 1px solid var(--rule); padding-top: 8px; }
+.pie a { color: var(--c4); }
+#plegar { display: none; }
+.etiqueta {
+  position: fixed; left: 0; top: 0; pointer-events: none; transform: translate(-50%, -100%);
+  font: 700 12px var(--mono); color: var(--ink); background: rgba(255,255,204,.95); border: 1.5px solid var(--ink);
+  border-radius: 6px; padding: 2px 6px; white-space: nowrap; box-shadow: 0 2px 6px rgba(15,34,54,.2); z-index: 5;
+}
+.brujula { position: fixed; right: max(14px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); width: 52px; height: 52px;
+  background: rgba(255,255,255,.94); border: 1px solid var(--rule); border-radius: 50%; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(15,34,54,.12); }
+.brujula svg { width: 40px; height: 40px; }
+.ayuda { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); font-size: 12.5px; color: var(--ink2);
+  background: rgba(255,255,255,.9); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
+#cargando { position: fixed; inset: 0; display: grid; place-items: center; font: 600 16px var(--body); color: var(--ink2); }
+@media (max-width: 640px) {
+  .panel { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 10px; width: calc(100vw - 20px); max-height: 52dvh; padding: 12px 14px; }
+  h1 { font-size: 18px; } .cifra b { font-size: 28px; }
+  #plegar { display: inline-block; position: absolute; right: 10px; top: 10px; padding: 4px 10px; min-height: 30px; }
+  .panel.plegado .ocultable { display: none; }
+  .ayuda { display: none; }
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="escena" aria-label="Vista 3D interactiva del relieve de Llano Grande con nodos y gateways"></canvas>
+<div id="cargando">Cargando el relieve…</div>
+
+<aside class="panel" id="panel">
+  <button id="plegar" aria-expanded="true" aria-controls="panel">Menos</button>
+  <div class="eyebrow">LoRaWAN · Llano Grande de Cartago</div>
+  <h1>5 gateways ubicados por el algoritmo genético</h1>
+  <div class="cifra"><b id="pct">85,9 %</b><span>de los 2500 nodos con señal (SF12, margen de 5 dB, antenas de 4 m)</span></div>
+  <div class="ocultable">
+    <p class="sub">Relieve de 10 × 10 km a partir del MDE de 10 m (curvas IGN 1:5000). Cada solución se verificó con el modelo físico (ITM + Bullington).</p>
+    <div class="leyenda" role="group" aria-label="Capas visibles">
+      <label><input type="checkbox" id="ver-con" checked><i class="pt" style="background:#41b6c4"></i><span id="lbl-con">Nodo con señal</span></label>
+      <label><input type="checkbox" id="ver-sin" checked><i class="pt" style="background:#225ea8"></i><span id="lbl-sin">Nodo sin señal</span></label>
+      <label><input type="checkbox" id="ver-gw" checked><i class="tri"></i><span>Gateway optimizado (5)</span></label>
+    </div>
+    <div class="control">
+      <div class="fila"><label for="exag">Exageración vertical</label><output id="exag-v" for="exag">2,0×</output></div>
+      <input type="range" id="exag" min="1" max="4" step="0.25" value="2">
+    </div>
+    <div class="botones">
+      <button id="girar" aria-pressed="false">Girar</button>
+      <button id="inicio">Vista inicial</button>
+      <button id="cenital">Vista desde arriba</button>
+    </div>
+    <div class="pie">Póster: <i>Modelo sustituto de aprendizaje automático para la ubicación de gateways LoRaWAN en terreno montañoso</i> · Henoc Rojas Carrillo, UCR, 2026 ·
+      <a href="https://github.com/henoc03/lorawan-surrogate-model">repositorio</a></div>
+  </div>
+</aside>
+
+<div class="brujula" title="Norte"><svg viewBox="0 0 40 40" aria-label="Norte"><g id="aguja"><polygon points="20,4 26,22 20,19 14,22" fill="#0f2236"/><polygon points="20,36 26,22 20,25 14,22" fill="#c9d3de"/></g><text x="20" y="14" font-size="0" fill="#fff">N</text></svg></div>
+<div class="ayuda">Arrastrar: girar · Rueda o pellizco: acercar · Clic derecho o dos dedos: mover</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

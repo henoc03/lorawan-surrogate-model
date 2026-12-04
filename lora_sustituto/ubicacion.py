@@ -2,7 +2,7 @@
 
 Cada solución es una celda (fila, col) de Ω. La aptitud es C(g), con Mmín(g) como desempate (cobertura.aptitud).
 Las dos búsquedas llaman a un `Evaluador`: con el sustituto durante la búsqueda; la mejor solución se confirma
-después con ITM. Cada corrida devuelve cuántas celdas distintas visitó, para estimar su costo como si la caché
+después con el modelo físico base. Cada corrida devuelve cuántas celdas distintas visitó, para estimar su costo como si la caché
 del evaluador estuviera vacía (cada corrida «sola»).
 """
 from types import SimpleNamespace

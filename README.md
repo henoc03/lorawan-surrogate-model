@@ -4,8 +4,8 @@ Repositorio compartido por dos trabajos de la Universidad de Costa Rica sobre la
 
 | Orden | Cuaderno | Curso | Qué hace |
 |---|---|---|---|
-| 1 | [`MachinelearningCRISP.ipynb`](MachinelearningCRISP.ipynb) | Aprendizaje Automático (propuesta en `documentos/MachineLearning.pdf`) | Las seis fases de CRISP-ML(Q): datos desde curvas de nivel, etiquetas Bullington e ITM, seis familias de modelos, evaluación externa, despliegue con un algoritmo genético para N gateways y monitoreo. **Genera los datos y los modelos.** |
-| 2 | [`InvestigacionAplicado.ipynb`](InvestigacionAplicado.ipynb) | CI-0134 Investigación en Ciencias de la Computación (artículo en `documentos/LoRA.pdf`) | Ubica **un gateway** en una zona Ω de 4,5 × 4,5 km: GA y PSO con el sustituto frente a la búsqueda exhaustiva con ITM y la selección manual. Incluye un producto para cualquier zona. **Solo carga** los datos y modelos del cuaderno 1. |
+| 1 | [`MachinelearningCRISP.ipynb`](MachinelearningCRISP.ipynb) | Aprendizaje Automático (propuesta en `documentos/MachineLearning.pdf`) | Las seis fases de CRISP-ML(Q): datos desde curvas de nivel, modelo físico base (ITM desde 1 km, Bullington por debajo), seis familias de modelos, evaluación externa, despliegue con un algoritmo genético para N gateways y monitoreo. **Genera los datos y los modelos.** |
+| 2 | [`InvestigacionAplicado.ipynb`](InvestigacionAplicado.ipynb) | CI-0134 Investigación en Ciencias de la Computación (artículo en `documentos/LoRA.pdf`) | Ubica **un gateway** en una zona Ω de 4,5 × 4,5 km: GA y PSO con el sustituto frente a la búsqueda exhaustiva con el modelo físico base y la selección manual. Incluye un producto para cualquier zona. **Solo carga** los datos y modelos del cuaderno 1. |
 
 Autores de la investigación: Andrik Acuña, Henoc Rojas y Luis Fonseca. Proyecto de Aprendizaje Automático: Henoc Rojas.
 
@@ -27,31 +27,34 @@ Solo hay que volver a ejecutar `MachinelearningCRISP.ipynb` si cambian los datos
 
 Todos los resultados son estimaciones por simulación. Faltan las mediciones de campo.
 
-**Modelo sustituto (CRISP, fases 3 y 4):**
+**Modelo físico base.** Es la referencia de todo el proyecto: ITM (Longley-Rice) desde 1 km y Bullington (UIT-R P.526) por debajo, donde ITM no es válido. El sustituto solo reemplaza la parte de ITM; bajo 1 km se usa Bullington, que se calcula de todos modos con los descriptores.
 
-| | Etiqueta Bullington | Etiqueta ITM (la del artículo) |
-|---|---|---|
-| Mejor modelo | HGB con 10 descriptores | HGB con 10 descriptores |
-| RMSE por cuadrantes de Llano Grande | 2,42 dB | 3,18 dB |
-| RMSE en Los Santos norte (zona externa) | 2,66 dB | 3,54 dB |
-| Línea base log-distancia | 15,8 dB | 20,2 dB |
-| Criterio de 3 dB | Cumple | No cumple, por 0,18 dB |
+**Modelo sustituto (CRISP, fases 3 y 4).** Se elige el más rápido de los que cumplen RMSE ≤ 3 dB (`modelos.elegir_sustituto`, la misma regla en los dos cuadernos):
 
-- **Costo:** el HGB tarda 105 µs por enlace y ITM 460 µs, así que el sustituto es 4,4 veces más rápido.
+| 12 descriptores | RMSE por cuadrantes | RMSE en Los Santos norte | µs por enlace (1 núcleo) | Veces más rápido que el modelo físico (434 µs) |
+|---|---|---|---|---|
+| **Red neuronal (sustituto)** | 2,77 dB | 3,01 dB | **105** | **4,1** |
+| HGB | 2,72 dB | 3,12 dB | 142 | 3,1 |
+| Random Forest | 2,99 dB | — (no se guardó, 70 MB) | 124 | 3,5 |
+| Log-distancia (línea base) | 20,2 dB | 18,0 dB | 0,04 | — |
+
+- **Los 12 descriptores:** los dos ángulos de horizonte que se agregaron a los 10 originales bajan el HGB de 3,18 a 2,72 dB y la red neuronal de 3,61 a 2,77 dB. Con 10 descriptores (las cifras del artículo) ningún modelo cumplía 3 dB.
+- **¿Por qué la red neuronal y no HGB?** En error empatan (0,05 dB de diferencia, menos que la variación entre cuadrantes), y la red predice más rápido: unos 16 µs por par frente a 53 µs del HGB en un núcleo, y 1 µs en GPU. Ningún sustituto puede pasar de unas 5 veces: extraer el perfil cuesta 89 µs.
 - **Sin el perfil del terreno no hay modelo útil:** con solo 3 descriptores, ningún modelo supera a la línea base.
-- **El MDE importa:** con uno de 30 m el error sube a unos 5 dB, también para el propio simulador.
+- **El MDE importa:** con uno de 30 m el error sube a unos 5 dB, también para el propio modelo físico.
+- **Los Santos norte necesita reentrenar:** el sustituto tiene ahí 3,01 dB, justo sobre el umbral, y la auditoría de la fase 6 lo marca.
 
 **N gateways (CRISP, fase 5):**
 
-- El sustituto ITM pasa la verificación física: la cobertura real no cae más de 2 puntos porcentuales bajo la predicha, en las dos zonas.
-- Queda en promedio a 1 pp de optimizar directamente con ITM.
+- El sustituto pasa la verificación física: la cobertura real no cae más de 2 puntos porcentuales bajo la predicha, en las dos zonas.
+- Queda en promedio a 0,8 pp (Llano Grande) y 1,3 pp (Los Santos) de optimizar directamente con el modelo físico.
 - Con SF12, 5 dB de margen y antenas de 4 m, Llano Grande necesita 4, 7 u 8 y 10 gateways para superar el 80, el 90 y el 95 % de cobertura.
 
 **Un gateway en Ω (investigación):**
 
-- **En Ω de Llano Grande,** el GA y el PSO con el sustituto superan a la selección manual en los seis escenarios, por 1,8 a 8,4 pp.
-- **Frente a la búsqueda exhaustiva con ITM en una malla de 100 m,** quedan entre −2,0 y +3,5 pp, con el 10 a 14 % de su cómputo.
-- **En Ω de Los Santos norte,** fuera del campo de entrenamiento, empatan con la selección manual (−1,5 y −0,2 pp).
+- **En Ω de Llano Grande,** el GA y el PSO con el sustituto superan a la selección manual en los seis escenarios, por 5,4 a 7,8 pp (1,8 a 8,4 pp en el artículo, con el HGB de 10 descriptores).
+- **Frente a la búsqueda exhaustiva con el modelo físico en una malla de 100 m,** quedan entre −0,4 y +2,3 pp, con el 11 a 15 % de su cómputo.
+- **En Ω de Los Santos norte,** fuera del campo de entrenamiento, superan a la selección manual con SF12 (+4,4 pp) y quedan 1,1 pp debajo con SF7.
 
 ## Estructura
 
@@ -68,6 +71,7 @@ resultados/verificacion_ubicacion/   Comprobación de que el recuadro es Llano G
 documentos/                   Propuestas y PDF del artículo (LoRA.pdf, LoRA-1.pdf, LoRA-Pending.pdf)
 articulo/                     Fuente LaTeX del artículo e imágenes
 verificacion/                 Verificación de ITM contra SPLAT! (FASE3.md) y de la ubicación del recuadro
+tests/                        Prueba de la grilla de Ω y del evaluador: python tests/test_zona.py
 ```
 
 **Módulo `lora_sustituto/`:**
@@ -76,18 +80,18 @@ verificacion/                 Verificación de ITM contra SPLAT! (FASE3.md) y de
 |---|---|
 | `config.py` | Rutas y parámetros únicos del proyecto: zonas, alturas de la Tabla III del artículo, presupuesto de enlace, escenarios |
 | `terreno.py`, `muestreo.py` | MDE, descriptores del terreno y sorteo de pares gateway–nodo |
-| `bullington.py` | Simulador de pérdida (espacio libre + difracción de Bullington, UIT-R P.526) y los diez descriptores del perfil |
+| `bullington.py` | Simulador de pérdida (espacio libre + difracción de Bullington, UIT-R P.526) y los descriptores del trayecto (12 con los 3 geométricos) |
 | `itm.py`, `itm_compatible.py` | Longley-Rice (ITM) con `itmlogic` y el adaptador verificado contra SPLAT! 1.4.2 (N0 = 365) |
-| `etiquetas.py` | Sorteo estratificado de los 100 000 pares de modelado y etiqueta mixta (ITM desde 1 km, Bullington por debajo) |
-| `modelos.py`, `validacion.py` | Las seis familias de modelos y la validación por cuadrantes |
-| `cobertura.py` | Presupuesto de enlace, matrices de cobertura y evaluador con caché (ITM o sustituto) |
+| `etiquetas.py` | Sorteo estratificado de los 100 000 pares de modelado y etiqueta con el modelo físico base (ITM desde 1 km, Bullington por debajo) |
+| `modelos.py`, `validacion.py` | Las seis familias de modelos, la regla que elige el sustituto y la validación por cuadrantes |
+| `cobertura.py` | Presupuesto de enlace, matrices de cobertura y evaluador con caché (modelo físico base o sustituto) |
 | `evolutivo.py` | Algoritmo genético para N gateways y líneas base (fase 5 de CRISP) |
 | `zona.py`, `ubicacion.py`, `exhaustiva.py`, `experimento.py`, `figuras.py` | Zona Ω, GA y PSO para un gateway, búsqueda exhaustiva y experimento de la investigación |
 | `monitoreo.py`, `estilo.py` | Detector fuera de distribución y auditoría (fase 6); estilo de las figuras |
 
 ## Cómo ejecutar
 
-Con Python 3.12, desde la raíz del repositorio:
+Con Python 3.12 (también se probó con 3.14, con los mismos resultados), desde la raíz del repositorio:
 
 ```bash
 python -m venv .venv
@@ -107,8 +111,8 @@ Tiempos medidos en un i7-13700H con 16 GB de RAM:
 
 | Qué se ejecuta | Tiempo |
 |---|---|
-| `MachinelearningCRISP.ipynb` completo | 36 min (la fase 3, el entrenamiento, se lleva 16) |
-| `InvestigacionAplicado.ipynb` completo | 42 min |
+| `MachinelearningCRISP.ipynb` completo | 27 min (la fase 3, el entrenamiento, se lleva 10) |
+| `InvestigacionAplicado.ipynb` completo | 39 min |
 | Solo el producto (secciones 1, 2 y 5) en una zona nueva | 3 a 5 min |
 
 - Los cuadernos se ejecutan **de uno en uno**: el código limita los procesos paralelos a 6 para no agotar 16 GB de RAM (`PROCESOS` en `config.py`).

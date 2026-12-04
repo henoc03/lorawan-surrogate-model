@@ -1,0 +1,345 @@
+<meta charset="utf-8">
+<title>Póster LoRaWAN Llano Grande</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Póster A0 vertical (841 × 1189 mm = 3179 × 4494 px CSS). Un solo tema (papel blanco), pensado para imprimir.
+   Jerarquía #evenbetterposter: título = afirmación completa → hallazgo + figura clave → tres columnas de evidencia → cierre. */
+:root {
+  --paper: #ffffff; --tint: #f3f9f2; --ink: #0f2236; --ink2: #4b5b6c; --rule: #c9d3de;
+  --blue: #225ea8; --blue-l: #a1dab4; --orange: #41b6c4; --teal: #41b6c4; --cream: #ffffcc; --grey: #8d99a6;
+  --display: 'Archivo', 'Inter', Arial, sans-serif;
+  --body: 'Source Sans 3', 'Inter', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  color-scheme: light;
+}
+html, body { background: #dfe5eb; }
+body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px; overflow-x: hidden; }
+#marco { position: relative; margin: 0 auto; }
+.poster {
+  width: 3179px; height: 4494px; background: var(--paper); color: var(--ink);
+  font-family: var(--body); font-size: 34px; line-height: 1.35;
+  padding: 100px 110px 80px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 64px;
+  transform-origin: top left; position: absolute; top: 0; left: 0;
+  box-shadow: 0 10px 40px rgba(15,34,54,.18);
+}
+.poster * { box-sizing: border-box; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; color: var(--ink); }
+p { margin: 0; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- encabezado */
+header { display: grid; grid-template-columns: 1fr auto; gap: 40px 80px; align-items: end; border-bottom: 6px solid var(--ink); padding-bottom: 26px; }
+.eyebrow { font-family: var(--mono); font-size: 30px; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); font-weight: 600; }
+h1 { font-size: 112px; line-height: 1.02; font-weight: 800; letter-spacing: -.015em; margin-top: 10px; max-width: 2650px; }
+h1 em { font-style: normal; color: var(--blue); }
+.autor { font-size: 36px; color: var(--ink2); margin-top: 30px; }
+.autor b { color: var(--ink); font-weight: 700; }
+.autor .formal { font-style: italic; display: block; margin-top: 6px; font-size: 29px; }
+.qr { width: 300px; text-align: center; font-size: 24px; color: var(--ink2); }
+.qr #qr { width: 300px; height: 300px; display: grid; place-items: center; border: 2px solid var(--rule); background: #fff; }
+.qr #qr svg { width: 280px; height: 280px; }
+.mapa3d { display: grid; grid-template-columns: 1fr 230px; gap: 26px; align-items: center; }
+.qr3d { text-align: center; font-size: 26px; color: var(--ink); }
+.qr3d b { display: block; margin-top: 8px; font-family: var(--display); font-weight: 800; }
+#qr3d { width: 230px; height: 230px; display: grid; place-items: center; border: 3px solid var(--blue); background: #fff; }
+#qr3d svg { width: 206px; height: 206px; }
+.qr .url { font-family: var(--mono); font-size: 21px; margin-top: 10px; word-break: break-all; }
+
+/* ---------- hallazgo principal */
+.hero { display: grid; grid-template-columns: 930px 1160px 1fr; gap: 64px; background: var(--tint); margin: 0 -110px; padding: 44px 110px 40px; }
+.hero .claim { font-family: var(--display); font-weight: 700; font-size: 58px; line-height: 1.1; color: var(--ink); text-wrap: balance; margin-top: 14px; }
+.hero .claim span { color: var(--blue); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 44px; margin-top: 34px; }
+.stat .v { font-family: var(--mono); font-weight: 700; font-size: 76px; line-height: 1; color: var(--blue); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.stat .k { font-size: 29px; color: var(--ink2); margin-top: 10px; line-height: 1.25; }
+.stat .k b { color: var(--ink); }
+.figura h3, .bloque h3 { font-size: 44px; font-weight: 700; }
+.figura .sub, .bloque .sub { font-size: 30px; color: var(--ink2); margin-top: 6px; }
+.figura svg { display: block; margin-top: 20px; }
+
+
+.hero-mapa img { width: 1160px; height: 1160px; display: block; box-shadow: 0 6px 28px rgba(15,34,54,.22); }
+.hero-lado { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+.hero-lado .titulo-mapa { font-size: 54px; line-height: 1.08; font-weight: 800; }
+.grande { display: flex; flex-direction: column; gap: 8px; border-left: 8px solid var(--teal); padding-left: 24px; }
+.grande .v { font-family: var(--mono); font-weight: 700; font-size: 128px; line-height: .95; color: var(--ink); letter-spacing: -.03em; }
+.grande .k { font-size: 32px; color: var(--ink2); line-height: 1.25; }
+.hero-lado .leyenda { display: flex; flex-direction: column; gap: 16px; font-size: 32px; color: var(--ink); }
+.hero-lado .leyenda span { display: inline-flex; align-items: center; gap: 14px; }
+.hero-lado .leyenda .pt { width: 28px; height: 28px; border-radius: 50%; display: inline-block; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--rule); }
+.hitos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: auto; }
+.hitos div { display: flex; flex-direction: column; background: var(--paper); padding: 18px 22px; border: 2px solid var(--rule); }
+.hitos b { font-family: var(--mono); font-size: 64px; line-height: 1; color: var(--blue); }
+.hitos span { font-size: 27px; color: var(--ink2); line-height: 1.25; margin-top: 6px; }
+.fases-bloque { margin-top: 30px; }
+
+/* ---------- columnas de evidencia */
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 90px; flex: 1; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.col > h2 { font-size: 58px; line-height: 1.06; font-weight: 800; padding-top: 22px; border-top: 6px solid var(--blue); }
+.col > h2 small { display: block; font-family: var(--mono); font-size: 26px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); font-weight: 600; margin-bottom: 12px; }
+.bloque { display: flex; flex-direction: column; gap: 4px; }
+.bloque svg { display: block; margin-top: 14px; }
+.nota { font-size: 29px; color: var(--ink2); line-height: 1.32; }
+.nota b { color: var(--ink); }
+
+/* mapa de estudio */
+.estudio { display: grid; grid-template-columns: 380px 1fr; gap: 34px; align-items: start; margin-top: 14px; }
+.mapa { position: relative; width: 100%; max-width: 100%; line-height: 0; }
+.mapa img { width: 100%; height: auto; display: block; }
+.mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cifras { display: flex; flex-direction: column; gap: 16px; }
+.cifras div { border-left: 5px solid var(--blue-l); padding-left: 18px; font-size: 28px; line-height: 1.25; color: var(--ink2); }
+.cifras b { display: block; font-family: var(--mono); font-size: 44px; color: var(--ink); font-weight: 700; }
+
+.zona { display: grid; grid-template-columns: 360px 1fr; gap: 34px; align-items: start; margin-top: 14px; }
+.gw svg { display: block; max-height: 362px; margin: 10px 0 4px; }
+.zona img { width: 360px; height: auto; display: block; }
+.sol { display: grid; grid-template-columns: 600px 1fr; gap: 30px; margin-top: 14px; align-items: start; }
+.leyenda { display: flex; flex-direction: column; gap: 16px; font-size: 27px; color: var(--ink); line-height: 1.2; }
+.leyenda span { display: inline-flex; align-items: center; gap: 10px; }
+.leyenda .gris { color: var(--ink2); }
+.leyenda .pt { width: 20px; height: 20px; border-radius: 50%; display: inline-block; }
+.leyenda .tri { width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 24px solid #0b0b0b; display: inline-block; }
+
+/* fases CRISP-ML(Q) */
+.fases { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 8px; counter-reset: f; }
+.fases li { display: grid; grid-template-columns: 58px 1fr; gap: 16px; align-items: center; font-size: 27px; line-height: 1.22; color: var(--ink2); counter-increment: f; }
+.fases li::before { content: counter(f); font-family: var(--mono); font-weight: 700; font-size: 30px; color: #fff; background: var(--ink); width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; }
+.fases b { color: var(--ink); }
+
+/* SHAP */
+.shap { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 28px; }
+.shap th { font-family: var(--mono); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); font-weight: 600; text-align: left; padding: 0 0 8px; border-bottom: 3px solid var(--ink); }
+.shap th.n, .shap td.n { text-align: center; width: 150px; }
+.shap td { padding: 6px 0; border-bottom: 1.5px solid var(--rule); }
+.shap td.n { font-family: var(--mono); font-weight: 700; color: var(--blue); }
+
+/* ---------- cierre */
+.cierre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 90px; border-top: 6px solid var(--ink); padding-top: 40px; }
+.cierre h3 { font-size: 40px; font-weight: 700; }
+.cierre ul { margin: 14px 0 0; padding-left: 34px; font-size: 29px; color: var(--ink2); line-height: 1.32; display: flex; flex-direction: column; gap: 10px; }
+.cierre li b { color: var(--ink); }
+.cierre h3.sig { margin-top: 26px; }
+.pie { border-top: 2px solid var(--rule); padding-top: 18px; margin-top: -34px; }
+.pie .refs { margin-top: 0; }
+.refs { font-size: 21px; color: var(--ink2); line-height: 1.3; margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+
+@media print {
+  html, body { background: #fff; padding: 0 !important; margin: 0; width: 841mm; height: 1189mm; overflow: hidden; }
+  #marco { width: 841mm !important; height: 1189mm !important; overflow: hidden; margin: 0; }
+  .poster { position: static; transform: none !important; box-shadow: none; overflow: hidden; break-inside: avoid; }
+  .poster, .poster * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@page { size: 841mm 1189mm; margin: 0; }
+</style>
+
+<div id="marco">
+<main class="poster" id="poster">
+
+<header>
+  <div>
+    <div class="eyebrow">LoRaWAN · aprendizaje automático · CRISP-ML(Q)</div>
+    <h1>Un modelo sustituto que lee el <em>perfil del terreno</em> puede reemplazar al simulador Longley-Rice al ubicar gateways LoRaWAN en montaña</h1>
+    <p class="autor"><b>Henoc Rojas Carrillo</b> · Escuela de Ciencias de la Computación e Informática, Universidad de Costa Rica · Curso de Aprendizaje Automático, 2026 · henoc.rojas@ucr.ac.cr
+      <span class="formal">Modelo sustituto de aprendizaje automático para la ubicación de gateways LoRaWAN en terreno montañoso: el caso de Llano Grande de Cartago, Costa Rica</span></p>
+  </div>
+  <div class="qr">
+    <div id="qr" aria-label="Código QR al repositorio"></div>
+    <div>Cuaderno, datos y modelos</div>
+    <div class="url">github.com/henoc03/lorawan-surrogate-model</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-txt">
+    <div class="eyebrow">Hallazgo principal</div>
+    <p class="claim">Las ubicaciones que propone el sustituto <span>conservan su cobertura</span> cuando se verifican con el modelo físico.</p>
+    <div class="stats">
+      <div class="stat"><div class="v">2,77 dB</div><div class="k"><b>Error (RMSE)</b> en cuadrantes no vistos de Llano Grande. Criterio: ≤ 3 dB.</div></div>
+      <div class="stat"><div class="v">3,01 dB</div><div class="k"><b>Error en otra montaña</b> (Los Santos norte, 22 km al sur), sin reentrenar.</div></div>
+      <div class="stat"><div class="v">−0,24 pp</div><div class="k"><b>Caída media de cobertura</b> al verificar; máxima 0,88 pp. Criterio: ≤ 2 pp.</div></div>
+      <div class="stat"><div class="v">4,1×</div><div class="k"><b>Menos tiempo por enlace</b> que el ITM (105 µs frente a 434 µs).</div></div>
+    </div>
+    <div class="bloque fases-bloque">
+      <h3>Seis fases de CRISP-ML(Q)</h3>
+      <ol class="fases">
+        <li><span><b>Negocio y datos:</b> máxima cobertura con pocos gateways</span></li>
+        <li><span><b>Preparación:</b> etiqueta ITM (≥ 1 km) + Bullington</span></li>
+        <li><span><b>Modelado:</b> 6 familias × 12 o 3 descriptores</span></li>
+        <li><span><b>Evaluación:</b> zona externa, SHAP, MDE degradado</span></li>
+        <li><span><b>Despliegue:</b> algoritmo genético, N = 1…10</span></li>
+        <li><span><b>Monitoreo:</b> reglas, detector y auditoría</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="hero-mapa">
+    <img src="{{img_mapa}}" alt="Solución de cinco gateways sobre el relieve de Llano Grande con nodos con señal en verde y sin señal en rojo">
+  </div>
+  <div class="hero-lado">
+    <div class="eyebrow">Resultado del despliegue</div>
+    <h3 class="titulo-mapa">5 gateways ubicados por el algoritmo genético</h3>
+    <div class="grande"><span class="v">85,9 %</span><span class="k">de los nodos con señal, verificado con el modelo físico</span></div>
+    <div class="leyenda">
+      <span><i class="pt" style="background:#41b6c4"></i>Nodo con señal (2147)</span>
+      <span><i class="pt" style="background:#225ea8"></i>Nodo sin señal (353)</span>
+      <span><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><polygon points="17,3 31,27 3,27" fill="#ffffcc" stroke="#0f2236" stroke-width="3" stroke-linejoin="round"/></svg>Gateway optimizado (5)</span>
+    </div>
+    <div class="mapa3d">
+      <p class="nota">Llano Grande de Cartago, 10 × 10 km, 2500 nodos cada 200 m. SF12, margen de 5 dB y antenas de 4 m. El algoritmo genético usó el sustituto de 12 descriptores; cada solución se verificó con ITM + Bullington.</p>
+      <div class="qr3d">
+        <div id="qr3d" aria-label="Código QR al mapa en 3D"></div>
+        <b>Explóralo en 3D</b>
+      </div>
+    </div>
+    <div class="hitos">
+      <div><b>4</b><span>gateways superan el 80 % (80,9 %)</span></div>
+      <div><b>8</b><span>gateways superan el 90 % (91,9 %)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cols">
+  <!-- Columna 1: cómo se construyó -->
+  <div class="col">
+    <h2><small>Datos y método</small>Etiquetas de un simulador físico sobre terreno real</h2>
+    <div class="bloque">
+      <h3>El problema</h3>
+      <p class="nota">En montaña el relieve corta los enlaces LoRa, y dónde se ponen los gateways decide qué sensores quedan conectados. Evaluar cada candidato con el modelo físico (ITM) cuesta <b>434 µs por enlace</b>, y Llano Grande tiene <b>1,16 millones</b> de pares candidato × nodo. ¿Puede un modelo aprendido tomar su lugar sin cambiar la decisión?</p>
+    </div>
+    <div class="bloque">
+      <h3>Zona de estudio: Llano Grande de Cartago</h3>
+      <div class="zona">
+        <img src="{{img_osm}}" alt="Recuadro de estudio de 10 por 10 km sobre OpenStreetMap con Llano Grande y Tierra Blanca">
+        <div class="cifras">
+          <div><b>10 × 10 km</b>en la falda sur del volcán Irazú, cuyo cráter queda a 9,4 km del centro</div>
+          <div><b>2</b>poblados dentro del recuadro: Llano Grande y Tierra Blanca</div>
+        </div>
+      </div>
+    </div>
+    <div class="bloque">
+      <h3>Validación por bloques geográficos</h3>
+      <p class="nota">Se entrena en tres cuadrantes de 5 × 5 km y se valida en el cuarto, cuatro veces. Ningún enlace cruza de un cuadrante a otro.</p>
+      <div class="estudio">
+        <div class="mapa">
+          <img src="{{img_mde}}" alt="Relieve sombreado del modelo digital de elevación de Llano Grande">
+          <svg viewBox="0 0 540 540" aria-hidden="true">
+            <line x1="270" y1="0" x2="270" y2="540" stroke="#fff" stroke-width="6"/>
+            <line x1="0" y1="270" x2="540" y2="270" stroke="#fff" stroke-width="6"/>
+            <g font-family="'IBM Plex Mono', monospace" font-size="34" font-weight="700" fill="#0f2236" text-anchor="middle">
+              <rect x="90" y="110" width="90" height="48" fill="#fff" fill-opacity=".85"/><text x="135" y="146">NO</text>
+              <rect x="360" y="110" width="90" height="48" fill="#fff" fill-opacity=".85"/><text x="405" y="146">NE</text>
+              <rect x="90" y="380" width="90" height="48" fill="#fff" fill-opacity=".85"/><text x="135" y="416">SO</text>
+              <rect x="360" y="380" width="90" height="48" fill="#fff" fill-opacity=".85"/><text x="405" y="416">SE</text>
+            </g>
+          </svg>
+        </div>
+        <div class="cifras">
+          <div><b>10 m</b>MDE interpolado (Clough–Tocher) de curvas IGN 1:5000</div>
+          <div><b>595 244</b>pares gateway–nodo; 100 000 etiquetados para modelar</div>
+          <div><b>12</b>descriptores del perfil: distancia, despeje de Fresnel, horizontes, obstáculos…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna 2: el modelo -->
+  <div class="col">
+    <h2><small>Modelado y evaluación</small>La información está en el perfil, no en la familia del modelo</h2>
+    <div class="bloque">
+      <h3>Sin el perfil ningún modelo supera a log-distancia</h3>
+      <p class="sub">Media ± desviación entre los cuatro cuadrantes.</p>
+      {{fam}}
+    </div>
+    <div class="bloque">
+      <h3>Aprendió relaciones físicas (SHAP)</h3>
+      <p class="sub">Contribución media de cada descriptor en 3000 pares de Los Santos.</p>
+      {{shap}}
+      <p class="nota">Pesan el despeje de Fresnel, la distancia y los horizontes, como en el modelo físico. Ninguna entrada codifica la ubicación.</p>
+    </div>
+  </div>
+
+  <!-- Columna 3: despliegue -->
+  <div class="col">
+    <h2><small>Despliegue</small>Las decisiones resisten la verificación física</h2>
+    <div class="bloque">
+      <h3>El genético con el sustituto llega casi al óptimo</h3>
+      <p class="sub">Cobertura verificada en Llano Grande, media de 10 semillas.</p>
+      {{cob}}
+    </div>
+    <div class="bloque">
+      <h3>El error se mantiene en otra cordillera</h3>
+      <p class="sub">200 000 pares de Los Santos norte, evaluados una sola vez.</p>
+      {{ext}}
+      <p class="nota">El error crece con la distancia: hasta <b>1,6 dB</b> bajo 1 km, <b>3,4 dB</b> entre 1 y 2 km y <b>4,4 dB</b> entre 5 y 7 km.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cierre">
+  <div class="bloque">
+    <h3>¿Qué hace un gateway LoRaWAN?</h3>
+    <div class="gw">{{gateway}}</div>
+    <p class="nota">Recibe por radio los paquetes de los sensores a varios kilómetros y los reenvía por internet. Un cerro en medio corta el enlace.</p>
+  </div>
+  <div class="bloque">
+    <h3>La zona de Fresnel: ver no basta</h3>
+    <div class="gw">{{fresnel}}</div>
+    <p class="nota">La señal ocupa un elipsoide alrededor de la línea de vista. Un cerro que invade la primera zona atenúa el enlace aunque los extremos se vean; por eso el despeje de Fresnel es lo que más pesa en SHAP con línea de vista.</p>
+  </div>
+  <div class="bloque">
+    <h3>Conclusiones</h3>
+    <ul>
+      <li>Con 12 descriptores del perfil, una red neuronal imita al modelo físico con <b>2,77 dB</b> en terreno no visto y <b>3,01 dB</b> en otra zona.</li>
+      <li>En Llano Grande bastan <b>4 gateways para superar el 80 %</b> de cobertura simulada, <b>8 para el 90 %</b> y <b>10 para el 95 %</b>.</li>
+      <li>Acertar enlaces no basta: hay que verificar la solución final con el modelo físico y auditar cada zona nueva.</li>
+    </ul>
+    <h3 class="sig">Límites y siguiente paso</h3>
+    <ul>
+      <li>Son <b>estimaciones de simulación</b>: no hay mediciones de campo.</li>
+      <li>El MDE es terreno desnudo, sin vegetación ni edificios.</li>
+      <li>Siguiente paso: contrastar con RSSI medido en el Living Lab.</li>
+    </ul>
+  </div>
+</section>
+<footer class="pie">
+  <div class="refs">
+      <div>Studer et al., CRISP-ML(Q), <i>Mach. Learn. Knowl. Extr.</i> 3(2), 2021 · Hufford et al., ITM, NTIA 82-100, 1982 · UIT-R P.526-15 (Bullington) · Lundberg et al., SHAP, <i>Nat. Mach. Intell.</i> 2, 2020 · IGN, curvas de nivel 1:5000 (SNIT).</div>
+      <div>Agradecimientos: Prof. Braulio José Solano Rojas, Prof. Gustavo López Herrera, Andrik Acuña y Luis Fonseca.</div>
+  </div>
+</footer>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+  try {
+    var q = qrcode(0, 'M');
+    q.addData('https://github.com/henoc03/lorawan-surrogate-model');
+    q.make();
+    document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    var q3 = qrcode(0, 'M');
+    q3.addData('https://henoc03.github.io/lorawan-surrogate-model/');
+    q3.make();
+    document.getElementById('qr3d').innerHTML = q3.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  } catch (e) { /* sin red: queda la URL escrita */ }
+  var p = document.getElementById('poster'), m = document.getElementById('marco');
+  var exp = /^#export(\d?)$/.exec(location.hash);  // #export = 1:1, #export2 = 2× para rasterizar
+  if (exp) { document.body.style.padding = '0'; document.body.style.background = '#fff'; }
+  function ajustar() {
+    var disp = document.documentElement.clientWidth - 32;
+    var s = exp ? (+exp[1] || 1) : Math.min(1, disp / 3179);
+    p.style.transform = 'scale(' + s + ')';
+    m.style.width = (3179 * s) + 'px';
+    m.style.height = (4494 * s) + 'px';
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+})();
+</script>

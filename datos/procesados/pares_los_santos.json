@@ -35,7 +35,7 @@
   "altura_nodo_m": 1.0,
   "frecuencia_hz": 915000000.0,
   "muestras_perfil": 1024,
-  "sha256": "5725f439e892954a07386df48730b1dff486aff3e9b917d6b74c14a33ac7e502",
+  "sha256": "a746ba9151dd73c389099dda030205a06822426255f7a79b10da05bb68ad4bdb",
   "versiones": {
     "numpy": "2.5.4",
     "scipy": "1.18.1",
