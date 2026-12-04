@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Llano Grande en 3D · gateways LoRaWAN optimizados</title>
-<meta name="description" content="Vista 3D del relieve de Llano Grande de Cartago con los 5 gateways LoRaWAN ubicados por el algoritmo genético y los nodos con y sin señal.">
+<meta name="description" content="Vista 3D del relieve de Llano Grande de Cartago y de Los Santos con los 5 gateways LoRaWAN ubicados por el algoritmo genético y los nodos con y sin señal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -48,6 +48,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c3); outlin
 .pie { font-size: 11.5px; color: var(--ink2); margin-top: 12px; line-height: 1.35; border-top: 1px solid var(--rule); padding-top: 8px; }
 .pie a { color: var(--c4); }
 #plegar { display: none; }
+.zonas { display: flex; gap: 0; margin: 0 0 10px; }
+.zonas button { flex: 1; border-radius: 0; min-height: 34px; padding: 5px 10px; }
+.zonas button:first-child { border-radius: 8px 0 0 8px; }
+.zonas button:last-child { border-radius: 0 8px 8px 0; border-left: none; }
+.zonas[aria-busy=true] { opacity: .6; pointer-events: none; }
+.nota { color: var(--ink); font-weight: 600; margin-bottom: 6px; }
 .etiqueta {
   position: fixed; left: 0; top: 0; pointer-events: none; transform: translate(-50%, -100%);
   font: 700 12px var(--mono); color: var(--ink); background: rgba(255,255,204,.95); border: 1.5px solid var(--ink);
@@ -62,6 +68,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c3); outlin
 @media (max-width: 640px) {
   .panel { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 10px; width: calc(100vw - 20px); max-height: 52dvh; padding: 12px 14px; }
   h1 { font-size: 18px; } .cifra b { font-size: 28px; }
+  .zonas { margin-right: 64px; }
   #plegar { display: inline-block; position: absolute; right: 10px; top: 10px; padding: 4px 10px; min-height: 30px; }
   .panel.plegado .ocultable { display: none; }
   .ayuda { display: none; }
@@ -80,15 +87,20 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--c3); outlin
 
 <aside class="panel" id="panel">
   <button id="plegar" aria-expanded="true" aria-controls="panel">Menos</button>
-  <div class="eyebrow">LoRaWAN · Llano Grande de Cartago</div>
+  <div class="zonas" id="zonas" role="group" aria-label="Zona">
+    <button data-zona="llano_grande" aria-pressed="true">Llano Grande</button>
+    <button data-zona="los_santos" aria-pressed="false">Los Santos</button>
+  </div>
+  <div class="eyebrow" id="zona-eyebrow">LoRaWAN · Llano Grande de Cartago</div>
   <h1>5 gateways ubicados por el algoritmo genético</h1>
-  <div class="cifra"><b id="pct">85,9 %</b><span>de los 2500 nodos con señal (SF12, margen de 5 dB, antenas de 4 m)</span></div>
+  <div class="cifra"><b id="pct">85,9 %</b><span>de los <span id="n-nodos">2500</span> nodos con señal (SF12, margen de 5 dB, antenas de 4 m)</span></div>
   <div class="ocultable">
+    <p class="sub nota" id="zona-nota">Zona de desarrollo: aquí se entrenó y se ajustó el modelo sustituto.</p>
     <p class="sub">Relieve de 10 × 10 km a partir del MDE de 10 m (curvas IGN 1:5000). Cada solución se verificó con el modelo físico (ITM + Bullington).</p>
     <div class="leyenda" role="group" aria-label="Capas visibles">
       <label><input type="checkbox" id="ver-con" checked><i class="pt" style="background:#41b6c4"></i><span id="lbl-con">Nodo con señal</span></label>
       <label><input type="checkbox" id="ver-sin" checked><i class="pt" style="background:#225ea8"></i><span id="lbl-sin">Nodo sin señal</span></label>
-      <label><input type="checkbox" id="ver-gw" checked><i class="tri"></i><span>Gateway optimizado (5)</span></label>
+      <label><input type="checkbox" id="ver-gw" checked><i class="tri"></i><span id="lbl-gw">Gateway optimizado (5)</span></label>
     </div>
     <div class="control">
       <div class="fila"><label for="exag">Exageración vertical</label><output id="exag-v" for="exag">2,0×</output></div>

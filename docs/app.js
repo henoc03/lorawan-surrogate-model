@@ -1,4 +1,4 @@
-// Visor 3D de la solución de 5 gateways en Llano Grande. Datos generados por docs/generar_datos.py.
+// Visor 3D de la solución de 5 gateways en Llano Grande y en Los Santos. Datos generados por docs/generar_datos.py.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -32,17 +32,20 @@ const sol = new THREE.DirectionalLight(0xffffff, 1.4);
 sol.position.set(-6, 10, -6);
 escena.add(sol);
 
-const [datos, mdeBuf, textura] = await Promise.all([
-  fetch("datos/solucion.json").then((r) => r.json()),
-  fetch("datos/mde.bin").then((r) => r.arrayBuffer()),
-  new THREE.TextureLoader().loadAsync("datos/relieve.jpg"),
-]);
-textura.colorSpace = THREE.SRGBColorSpace;
-textura.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const ZONAS = {
+  llano_grande: {
+    titulo: "Llano Grande de Cartago",
+    nota: "Zona de desarrollo: aquí se entrenó y se ajustó el modelo sustituto.",
+  },
+  los_santos: {
+    titulo: "Los Santos (norte)",
+    nota: "Zona de prueba externa: el modelo sustituto nunca vio este terreno al entrenar.",
+  },
+};
+const $ = (id) => document.getElementById(id);
 
-const M = datos.malla, L = datos.lado_km, z0 = datos.elev_min;
-const mde = new Float32Array(mdeBuf);
-const paso = L / M;                                   // km por celda de la malla
+// Estado de la zona cargada
+let datos, mde, M, L, z0, paso, nodos = [], gateways = [], etiquetas = [];
 let exag = 2;
 
 // Coordenadas: x hacia el este, z hacia el sur (norte = −z), y = altura en km × exageración. Centro en el origen.
@@ -59,56 +62,107 @@ function elevEn(x, z) {
   return (e(j, i) * (1 - a) + e(j, i + 1) * a) * (1 - b) + (e(j + 1, i) * (1 - a) + e(j + 1, i + 1) * a) * b;
 }
 
-// --- terreno
-const geo = new THREE.BufferGeometry();
-const pos = new Float32Array(M * M * 3), uv = new Float32Array(M * M * 2);
-for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
-  const k = j * M + i;
-  pos[3 * k] = (i + 0.5) * paso - L / 2;
-  pos[3 * k + 2] = (j + 0.5) * paso - L / 2;
-  uv[2 * k] = (i + 0.5) / M;
-  uv[2 * k + 1] = 1 - (j + 0.5) / M;
-}
-const idx = [];
-for (let j = 0; j < M - 1; j++) for (let i = 0; i < M - 1; i++) {
-  const a = j * M + i, b = a + 1, c = a + M, d = c + 1;
-  idx.push(a, c, b, b, c, d);
-}
-geo.setIndex(idx);
-geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-const terreno = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: textura }));
+// --- terreno (la geometría se rehace al cambiar de zona)
+let geo = new THREE.BufferGeometry(), pos = new Float32Array(0);
+const matTerreno = new THREE.MeshBasicMaterial();
+const terreno = new THREE.Mesh(geo, matTerreno);
 escena.add(terreno);
+function mallaTerreno() {
+  geo.dispose();
+  geo = new THREE.BufferGeometry();
+  pos = new Float32Array(M * M * 3);
+  const uv = new Float32Array(M * M * 2);
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+    const k = j * M + i;
+    pos[3 * k] = (i + 0.5) * paso - L / 2;
+    pos[3 * k + 2] = (j + 0.5) * paso - L / 2;
+    uv[2 * k] = (i + 0.5) / M;
+    uv[2 * k + 1] = 1 - (j + 0.5) / M;
+  }
+  const idx = [];
+  for (let j = 0; j < M - 1; j++) for (let i = 0; i < M - 1; i++) {
+    const a = j * M + i, b = a + 1, c = a + M, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  geo.setIndex(idx);
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  terreno.geometry = geo;
+}
 
 // Faldón: paredes laterales hasta la base, para que el bloque se lea como un volumen
 const faldon = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: 0xd6d3cc, side: THREE.DoubleSide }));
 escena.add(faldon);
 
-// --- nodos y gateways
-const nodos = datos.nodos.map(([f, c, e, k]) => ({ x: xDeCol(c), z: zDeFila(f), k }));
-const nCon = nodos.filter((n) => n.k).length, nSin = nodos.length - nCon;
-document.getElementById("pct").textContent = fmt((nCon / nodos.length) * 100) + " %";
-document.getElementById("lbl-con").textContent = `Nodo con señal (${nCon})`;
-document.getElementById("lbl-sin").textContent = `Nodo sin señal (${nSin})`;
-
+// --- nodos y gateways (las capas de nodos se rehacen al cambiar de zona, porque cambia su número)
 const esfera = new THREE.SphereGeometry(1, 10, 8);
-const capaCon = new THREE.InstancedMesh(esfera, new THREE.MeshLambertMaterial({ color: COLOR.con }), nCon);
-const capaSin = new THREE.InstancedMesh(esfera, new THREE.MeshLambertMaterial({ color: COLOR.sin }), nSin);
-escena.add(capaCon, capaSin);
-
-const gateways = datos.gateways.map(([f, c, e], i) => ({ x: xDeCol(c), z: zDeFila(f), e, n: i + 1 }));
+const matCon = new THREE.MeshLambertMaterial({ color: COLOR.con });
+const matSin = new THREE.MeshLambertMaterial({ color: COLOR.sin });
+let capaCon = new THREE.InstancedMesh(esfera, matCon, 0), capaSin = new THREE.InstancedMesh(esfera, matSin, 0);
 const grupoGw = new THREE.Group();
 escena.add(grupoGw);
 const matMastil = new THREE.MeshLambertMaterial({ color: COLOR.tinta });
 const matCono = new THREE.MeshLambertMaterial({ color: COLOR.gw, emissive: 0x5a5a30 });
 const matBorde = new THREE.LineBasicMaterial({ color: COLOR.tinta });
-const etiquetas = gateways.map((g) => {
-  const d = document.createElement("div");
-  d.className = "etiqueta";
-  d.textContent = `G${g.n} · ${Math.round(g.e).toLocaleString("es-CR")} m`;
-  document.body.appendChild(d);
-  return d;
-});
+const cargador = new THREE.TextureLoader();
+const cache = {};
+
+async function leerZona(clave) {
+  if (!cache[clave]) {
+    const dir = `datos/${clave}/`;
+    cache[clave] = Promise.all([
+      fetch(dir + "solucion.json").then((r) => r.json()),
+      fetch(dir + "mde.bin").then((r) => r.arrayBuffer()),
+      cargador.loadAsync(dir + "relieve.jpg"),
+    ]).then(([d, buf, tex]) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return { d, mde: new Float32Array(buf), tex };
+    });
+  }
+  return cache[clave];
+}
+
+async function cargarZona(clave) {
+  const z = await leerZona(clave);
+  datos = z.d; mde = z.mde;
+  M = datos.malla; L = datos.lado_km; z0 = datos.elev_min; paso = L / M;   // km por celda de la malla
+  matTerreno.map = z.tex; matTerreno.needsUpdate = true;
+  mallaTerreno();
+
+  nodos = datos.nodos.map(([f, c, e, k]) => ({ x: xDeCol(c), z: zDeFila(f), k }));
+  const nCon = nodos.filter((n) => n.k).length, nSin = nodos.length - nCon;
+  escena.remove(capaCon, capaSin);
+  capaCon.dispose(); capaSin.dispose();
+  capaCon = new THREE.InstancedMesh(esfera, matCon, nCon);
+  capaSin = new THREE.InstancedMesh(esfera, matSin, nSin);
+  capaCon.visible = $("ver-con").checked; capaSin.visible = $("ver-sin").checked;
+  escena.add(capaCon, capaSin);
+
+  gateways = datos.gateways.map(([f, c, e], i) => ({ x: xDeCol(c), z: zDeFila(f), e, n: i + 1 }));
+  etiquetas.forEach((d) => d.remove());
+  etiquetas = gateways.map((g) => {
+    const d = document.createElement("div");
+    d.className = "etiqueta";
+    d.textContent = `G${g.n} · ${Math.round(g.e).toLocaleString("es-CR")} m`;
+    if (!$("ver-gw").checked) d.style.display = "none";
+    document.body.appendChild(d);
+    return d;
+  });
+
+  const info = ZONAS[clave];
+  $("zona-eyebrow").textContent = `LoRaWAN · ${info.titulo}`;
+  $("zona-nota").textContent = info.nota;
+  $("pct").textContent = fmt((nCon / nodos.length) * 100) + " %";
+  $("n-nodos").textContent = String(nodos.length);
+  lienzo.setAttribute("aria-label", `Vista 3D interactiva del relieve de ${info.titulo} con nodos y gateways`);
+  $("lbl-con").textContent = `Nodo con señal (${nCon})`;
+  $("lbl-sin").textContent = `Nodo sin señal (${nSin})`;
+  $("lbl-gw").textContent = `Gateway optimizado (${gateways.length})`;
+  document.title = `${info.titulo} en 3D · gateways LoRaWAN optimizados`;
+  document.querySelectorAll("[data-zona]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.zona === clave)));
+  construir();
+}
 
 const tmp = new THREE.Object3D();
 function construir() {
@@ -157,10 +211,9 @@ function construir() {
     g.y = y + 0.8;
   }
 }
-construir();
+
 
 // --- interfaz
-const $ = (id) => document.getElementById(id);
 $("ver-con").addEventListener("change", (e) => (capaCon.visible = e.target.checked));
 $("ver-sin").addEventListener("change", (e) => (capaSin.visible = e.target.checked));
 $("ver-gw").addEventListener("change", (e) => {
@@ -198,8 +251,25 @@ plegar.addEventListener("click", () => setPlegado(!panel.classList.contains("ple
 if (matchMedia("(max-width: 640px)").matches) setPlegado(true);   // en el teléfono empieza plegado
 controles.addEventListener("start", () => setGiro(false));
 
+const deHash = () => { const c = location.hash.slice(1).replace("-", "_"); return c in ZONAS ? c : "llano_grande"; };   // #los-santos
+let zonaActual = deHash();
+async function irAZona(clave) {
+  zonaActual = clave;
+  $("zonas").setAttribute("aria-busy", "true");
+  await cargarZona(clave);
+  $("zonas").setAttribute("aria-busy", "false");
+  vista("inicio");
+  leerZona(clave === "llano_grande" ? "los_santos" : "llano_grande");   // precarga la otra zona
+}
+document.querySelectorAll("[data-zona]").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.zona === zonaActual) return;
+  history.replaceState(null, "", "#" + b.dataset.zona.replace("_", "-"));
+  irAZona(b.dataset.zona);
+}));
+addEventListener("hashchange", () => { if (deHash() !== zonaActual) irAZona(deHash()); });
+
 ajustar();
-vista("inicio");
+await irAZona(zonaActual);
 if (!reducido) setGiro(true);
 $("cargando").remove();
 
